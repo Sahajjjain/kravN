@@ -856,3 +856,9 @@ img { height: auto; }
   .k-btn, .k-card input{ transition: none; }
   .k-btn--primary.is-loading span::after{ animation: none; }
 }
+.about-divider {
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 24px 0;
+}
