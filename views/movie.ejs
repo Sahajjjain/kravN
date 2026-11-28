@@ -31,216 +31,306 @@
 
 <style>
   /* =====================================================================
-     MOVIE PAGE — compact, consistent, phone-first
-     (scoped to .movie-page so nothing else on the site changes)
+     KRAVN MOVIE PAGE v2: same ecosystem as Home (ink, gold and teal).
+     Living hero card: drifting aurora, backdrop, grain.
+     Scoped to .movie-page so nothing else on the site changes.
      ===================================================================== */
+  .movie-page { --hm-grad: linear-gradient(135deg, var(--accent-2, var(--accent)), var(--accent)); --hm-on: var(--pf-on, #1a1205);
+    --hm-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --hm-line: color-mix(in srgb, var(--text) 12%, transparent); }
+  .movie-page :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  /* ---------- hero ---------- */
-  .movie-page .mhero { position: relative; overflow: hidden; isolation: isolate; margin-top: calc(var(--nav-h) * -1); padding-top: var(--nav-h); background: color-mix(in srgb, var(--bg-2) 90%, #000); }
-  .movie-page .mhero-img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; opacity: .5; }
-  .movie-page .mhero-shade {
-    position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background:
-      linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 42%, color-mix(in srgb, var(--bg) 18%, transparent) 100%),
-      linear-gradient(0deg, var(--bg) 0%, transparent 45%),
-      linear-gradient(180deg, color-mix(in srgb, var(--bg) 70%, transparent) 0%, transparent 30%);
-  }
-  .movie-page .mhero-inner { position: relative; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: end; padding-block: 36px 28px; }
-  .movie-page .mhero-poster {
-    width: clamp(120px, 16vw, 210px); aspect-ratio: 2/3; object-fit: cover; border-radius: 12px; display: grid; place-items: center;
-    background: var(--surface-2); border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 24px 50px -22px rgba(0, 0, 0, .85); cursor: zoom-in;
-  }
-  .movie-page .mhero-poster--none { cursor: default; }
-  .movie-page .mhero-body { display: grid; gap: 10px; justify-items: start; min-width: 0; }
-  .movie-page .mhero-title { margin: 0; font-size: clamp(24px, 4.2vw, 46px); font-weight: 800; line-height: 1.08; letter-spacing: -.03em; overflow-wrap: anywhere; }
-  .movie-page .mhero-title small { font-size: .55em; font-weight: 500; letter-spacing: 0; color: color-mix(in srgb, var(--text) 60%, transparent); }
-  .movie-page .mhero-tagline { margin: 0; font-size: 14px; font-style: italic; color: color-mix(in srgb, var(--text) 62%, transparent); }
-  .movie-page .mhero-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 13px; color: color-mix(in srgb, var(--text) 78%, transparent); }
-  .movie-page .mhero-facts .cert { padding: 1px 7px; border: 1px solid color-mix(in srgb, var(--text) 35%, transparent); border-radius: 5px; font-size: 11.5px; font-weight: 600; }
-  .movie-page .mhero-facts .pill { font-size: 11px; padding: 2px 9px; border-radius: 999px; }
-  .movie-page .mhero-body > .chips {
-    display: flex; flex-wrap: nowrap; gap: 6px; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 0; margin: 0;
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent);
-  }
+  /* ---------- hero card ---------- */
+  .movie-page .mhero-wrap { padding-top: 6px; }
+  .movie-page .mhero { --text: #fff; --surface: #14171c; position: relative; isolation: isolate; overflow: hidden; color: #fff; background: #0a0c10;
+    border-radius: clamp(22px, 3vw, 32px); box-shadow: 0 40px 90px -56px color-mix(in srgb, var(--accent) 65%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .07); }
+  .movie-page .mhero-aurora { position: absolute; z-index: -3; inset: -25%; pointer-events: none; animation: mvDrift 16s ease-in-out infinite alternate;
+    background: radial-gradient(40% 36% at 14% 20%, color-mix(in srgb, var(--accent) 40%, transparent), transparent), radial-gradient(36% 32% at 90% 86%, color-mix(in srgb, var(--accent-2, var(--accent)) 34%, transparent), transparent), radial-gradient(30% 28% at 66% 4%, color-mix(in srgb, var(--accent) 22%, transparent), transparent); }
+  @keyframes mvDrift { from { transform: translate(0, 0) scale(1); } to { transform: translate(-90px, 60px) scale(1.12); } }
+  .movie-page .mhero-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; opacity: .5; }
+  .movie-page .mhero-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(90deg, #0a0c10 0%, rgba(10, 12, 16, .88) 38%, rgba(10, 12, 16, .35) 80%, rgba(10, 12, 16, .5) 100%), linear-gradient(0deg, rgba(10, 12, 16, .85) 0%, transparent 42%); }
+  .movie-page .mhero::after { content: ""; position: absolute; z-index: 0; inset: 0; opacity: .08; mix-blend-mode: overlay; pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .movie-page .mhero.is-off .mhero-aurora { animation-play-state: paused; }
+
+  .movie-page .mhero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(18px, 3vw, 34px); align-items: end; padding: clamp(24px, 4.4vw, 54px); }
+  .movie-page .mhero-poster { width: clamp(120px, 17vw, 220px); aspect-ratio: 2/3; object-fit: cover; border-radius: 16px; display: grid; place-items: center; background: #14171c; cursor: zoom-in;
+    border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 30px 60px -24px rgba(0, 0, 0, .9), 0 0 0 6px rgba(255, 255, 255, .04), 0 26px 80px -30px color-mix(in srgb, var(--accent) 60%, transparent); transition: transform .35s ease; }
+  .movie-page .mhero-poster:hover { transform: translateY(-4px) rotate(-1deg); }
+  .movie-page .mhero-poster--none { cursor: default; color: rgba(255, 255, 255, .5); }
+  .movie-page .mhero-body { display: grid; gap: 12px; justify-items: start; min-width: 0; }
+  .movie-page .mhero-title { margin: 0; font-size: clamp(30px, 5.4vw, 64px); font-weight: 800; line-height: 1; letter-spacing: -.045em; color: #fff; overflow-wrap: anywhere; }
+  .movie-page .mhero-title small { font-size: .42em; font-weight: 600; letter-spacing: 0; background: var(--hm-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+  .movie-page .mhero-tagline { margin: 0; font: italic 500 clamp(15px, 1.9vw, 21px)/1.3 var(--hm-serif); color: rgba(255, 255, 255, .85); }
+  .movie-page .mhero-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 13px; color: rgba(255, 255, 255, .8); }
+  .movie-page .mhero-facts .cert { padding: 1px 7px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 5px; font-size: 11.5px; font-weight: 600; }
+  .movie-page .mhero-facts .pill { font-size: 11px; padding: 2px 9px; border-radius: 999px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .16); color: #fff; }
+  .movie-page .mhero-body > .chips { display: flex; flex-wrap: nowrap; gap: 6px; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 0; margin: 0;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
   .movie-page .mhero-body > .chips::-webkit-scrollbar { display: none; }
-  .movie-page .mhero-body > .chips .chip {
-    flex: none; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; margin: 0; border-radius: 999px; font: 500 12.5px/1 var(--font); white-space: nowrap; box-shadow: none;
-    color: color-mix(in srgb, var(--text) 85%, transparent); background: color-mix(in srgb, var(--text) 7%, transparent); border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
-  }
-  .movie-page .mhero-body > .chips .chip:hover { color: #fff; border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
-  .movie-page .mhero-overview { margin: 0; max-width: 64ch; font-size: 14.5px; line-height: 1.6; color: color-mix(in srgb, var(--text) 82%, transparent); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-  .movie-page .crew-line { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; font-size: 12.5px; }
-  .movie-page .crew-line dt { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: color-mix(in srgb, var(--text) 52%, transparent); }
-  .movie-page .crew-line dd { margin: 0; font-weight: 600; }
-  .movie-page .mhero .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-  .movie-page .mhero .hero-actions .btn { height: 38px; padding: 0 18px; border-radius: 999px; font-size: 13.5px; }
+  .movie-page .mhero-body > .chips .chip { flex: none; display: inline-flex; align-items: center; height: 30px; padding: 0 14px; margin: 0; border-radius: 999px; font: 600 12.5px/1 var(--font); white-space: nowrap; box-shadow: none; color: rgba(255, 255, 255, .88);
+    background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .18); transition: color .2s, background .2s, border-color .2s, transform .2s; }
+  .movie-page .mhero-body > .chips .chip:hover, .movie-page .mhero-body > .chips .chip:focus-visible { color: var(--hm-on); border-color: transparent; background: var(--hm-grad); }
+  .movie-page .mhero-body > .chips .chip:active { transform: scale(.96); }
+  .movie-page .mhero-overview { margin: 0; max-width: 64ch; font-size: 14.5px; line-height: 1.65; color: rgba(255, 255, 255, .74); display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .movie-page .crew-line { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; font-size: 12.5px; }
+  .movie-page .crew-line dt { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: rgba(255, 255, 255, .5); }
+  .movie-page .crew-line dd { margin: 0; font-weight: 600; color: #fff; }
+  .movie-page .crew-line a:hover { color: var(--accent-2, var(--accent)); }
 
-  /* ---------- sticky section nav: one slim swipeable line ---------- */
-  .movie-page .subnav { position: sticky; top: var(--nav-h); z-index: 40; background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
-  .movie-page .subnav-inner { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-block: 8px; }
+  .movie-page .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .movie-page .kv-cta { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 46px; padding: 0 24px; margin: 0; border: 0; border-radius: 999px; font: 700 13.5px/1 var(--font); white-space: nowrap; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .2s, filter .2s, background .2s, border-color .2s; }
+  .movie-page .kv-cta svg { width: 16px; height: 16px; flex: none; }
+  .movie-page .kv-cta:hover { transform: translateY(-1px); } .movie-page .kv-cta:active { transform: scale(.97); }
+  .movie-page .kv-cta--main { color: var(--hm-on); background: var(--hm-grad); box-shadow: 0 18px 44px -16px color-mix(in srgb, var(--accent) 80%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .25); }
+  .movie-page .kv-cta--main:hover { filter: brightness(1.06); }
+  .movie-page .kv-cta--glass { color: #fff; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .24); }
+  .movie-page .kv-cta--glass:hover { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .4); }
+
+  /* ---------- sticky section nav ---------- */
+  .movie-page .subnav { position: sticky; top: var(--nav-h); z-index: 40; margin-top: 14px; background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--hm-line); }
+  .movie-page .subnav-inner { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-block: 9px; }
   .movie-page .subnav-inner::-webkit-scrollbar { display: none; }
-  .movie-page .subnav a {
-    flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 13px; border-radius: 999px; white-space: nowrap;
-    font-size: 12.5px; font-weight: 600; color: color-mix(in srgb, var(--text) 66%, transparent); transition: color .2s, background .2s;
-  }
-  .movie-page .subnav a:hover { color: var(--text); }
-  .movie-page .subnav a.on, .movie-page .subnav a[aria-current] { color: #fff; background: var(--accent); }
-  .movie-page .subnav a em { font-style: normal; font-size: 11px; opacity: .8; }
+  .movie-page .subnav a { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 15px; border-radius: 999px; white-space: nowrap; font-size: 12.5px; font-weight: 600;
+    color: color-mix(in srgb, var(--text) 68%, transparent); border: 1px solid transparent; transition: color .2s, background .2s, border-color .2s; }
+  .movie-page .subnav a:hover { color: var(--text); border-color: var(--hm-line); }
+  .movie-page .subnav a.on, .movie-page .subnav a[aria-current] { color: var(--hm-on); background: var(--hm-grad); }
+  .movie-page .subnav a em { font-style: normal; font-size: 11px; opacity: .85; }
 
-  /* ---------- section rhythm ---------- */
-  .movie-page .movie-sections { display: grid; gap: 26px; padding-block: 20px 40px; }
-  .movie-page .msec { margin: 0; scroll-margin-top: calc(var(--nav-h) + 54px); min-width: 0; }
-  /* below-the-fold sections are only rendered when scrolled near (keeps first paint fast) */
+  /* ---------- section rhythm + headings ---------- */
+  .movie-page .movie-sections { display: grid; gap: 28px; padding-block: 20px 44px; }
+  .movie-page .msec { margin: 0; scroll-margin-top: calc(var(--nav-h) + 58px); min-width: 0; }
   .movie-page .msec:not(#discussions) { content-visibility: auto; contain-intrinsic-size: auto 360px; }
-  .movie-page .msec .section-head, .movie-page .collection .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
-  .movie-page .msec .section-head h2, .movie-page .collection .section-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.012em; display: flex; align-items: center; gap: 9px; }
-  .movie-page .msec .section-head h2::before, .movie-page .collection .section-head h2::before { content: ''; width: 3px; height: .95em; border-radius: 3px; background: linear-gradient(180deg, var(--accent-2), var(--accent)); flex: none; }
-  .movie-page .msec .section-head .count { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; line-height: 1.4; background: color-mix(in srgb, var(--text) 8%, transparent); color: color-mix(in srgb, var(--text) 75%, transparent); }
-  .movie-page .msec .rail-track { gap: 10px; }
-  .movie-page #photos > [data-rail] + [data-rail] { margin-top: 18px; }
+  .movie-page .msec .section-head, .movie-page .collection .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+  .movie-page .msec .section-head h2, .movie-page .collection .section-head h2 { margin: 0; font-size: clamp(17px, 2vw, 21px); font-weight: 800; letter-spacing: -.02em; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .movie-page .msec .section-head h2::before, .movie-page .collection .section-head h2::before { content: ''; width: 3px; height: 1em; border-radius: 3px; background: var(--hm-grad); flex: none; }
+  .movie-page .msec .section-head .count { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; line-height: 1.3; background: color-mix(in srgb, var(--text) 7%, transparent); border: 1px solid var(--hm-line); color: color-mix(in srgb, var(--text) 80%, transparent); }
+  .movie-page .msec .rail-track { gap: 12px; }
+  .movie-page #photos > [data-rail] + [data-rail] { margin-top: 20px; }
 
-  /* ---------- discussions: a short preview, then "Show all" opens the full page ---------- */
-  .movie-page .compose-teaser { margin: 0 0 12px; padding: 10px 12px; }
-
-  /* only people's takes are shown here: the movie's TMDB rating (and genre line) is hidden */
-  .movie-page #feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; align-items: start; }
-  .movie-page #feed .pcard { margin: 0; padding: 12px 14px; border-radius: 14px; min-width: 0; }
+  /* ---------- discussions preview ---------- */
+  .movie-page .compose-teaser { margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--hm-line); background: linear-gradient(180deg, color-mix(in srgb, var(--text) 6%, var(--surface)), var(--surface)); transition: border-color .25s, transform .25s; }
+  .movie-page .compose-teaser:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); transform: translateY(-1px); }
+  .movie-page #feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; align-items: start; }
+  .movie-page #feed .pcard { margin: 0; padding: 14px 16px; border-radius: 18px; min-width: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--text) 7%, var(--surface)), var(--surface)); border: 1px solid var(--hm-line); transition: transform .25s ease, border-color .25s, box-shadow .25s; }
+  .movie-page #feed .pcard:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 18px 38px -18px rgba(0, 0, 0, .7); }
   .movie-page #feed .pcard .pcard-eyebrow { display: none; }
-  .movie-page #feed .pcard .pcard-title { margin: 0 0 4px; font-size: 14.5px; line-height: 1.3; }
-  .movie-page #feed .pcard .pcard-text { margin: 0 0 8px; font-size: 13px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .movie-page #feed .pcard .pcard-foot { margin: 0; padding-top: 8px; font-size: 12px; }
-  .movie-page .empty { padding: 26px 16px; }
-
-  /* when there is more, the last row fades out and the button sits on the fade */
+  .movie-page #feed .pcard .pcard-title { margin: 0 0 5px; font-size: 15px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; }
+  .movie-page #feed .pcard .pcard-text { margin: 0 0 10px; font-size: 13px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .movie-page #feed .pcard .pcard-foot { margin: 0; padding-top: 9px; font-size: 12px; border-top: 1px solid var(--hm-line); }
+  .movie-page .empty { padding: 28px 16px; }
   .movie-page .dprev.has-more #feed { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 96px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 96px), transparent); }
-  .movie-page .dprev-all { position: relative; z-index: 2; display: flex; width: fit-content; height: 42px; margin: -30px auto 0; padding: 0 24px; border-radius: 999px; font-size: 13.5px; box-shadow: 0 12px 28px -12px color-mix(in srgb, var(--accent) 80%, transparent); }
+  .movie-page .dprev-all { position: relative; z-index: 2; display: flex; width: fit-content; height: 44px; margin: -30px auto 0; padding: 0 26px; border-radius: 999px; font-size: 13.5px; box-shadow: 0 12px 28px -12px color-mix(in srgb, var(--accent) 80%, transparent); }
 
   /* ---------- cast ---------- */
-  .movie-page .person { flex: 0 0 auto; width: 92px; display: grid; justify-items: center; gap: 3px; text-align: center; }
-  .movie-page .person-photo { width: 72px; height: 72px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--surface-2); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); }
+  .movie-page .person { flex: 0 0 auto; width: 96px; display: grid; justify-items: center; gap: 4px; text-align: center; transition: transform .25s ease; }
+  .movie-page .person:hover { transform: translateY(-3px); }
+  .movie-page .person-photo { width: 76px; height: 76px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--surface-2); border: 2px solid transparent; background-clip: padding-box; box-shadow: 0 0 0 1px var(--hm-line); transition: box-shadow .25s; }
+  .movie-page .person:hover .person-photo { box-shadow: 0 0 0 2px var(--accent), 0 14px 28px -14px color-mix(in srgb, var(--accent) 70%, transparent); }
   .movie-page .person-photo img { width: 100%; height: 100%; object-fit: cover; }
   .movie-page .person-photo > span { display: grid; place-items: center; width: 100%; height: 100%; font-weight: 700; font-size: 22px; color: #fff; background: hsl(var(--h, 260) 38% 30%); }
-  .movie-page .person strong { font-size: 12px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .movie-page .person small { font-size: 11px; line-height: 1.25; color: color-mix(in srgb, var(--text) 55%, transparent); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .movie-page .crew-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 16px; margin: 14px 0 0; }
-  .movie-page .crew-grid > div { padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--text) 4%, transparent); }
-  .movie-page .crew-grid dt { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: color-mix(in srgb, var(--text) 52%, transparent); }
-  .movie-page .crew-grid dd { margin: 2px 0 0; font-size: 13px; font-weight: 600; }
+  .movie-page .person strong { font-size: 12px; font-weight: 650; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .movie-page .person small { font-size: 11px; line-height: 1.25; color: color-mix(in srgb, var(--text) 58%, transparent); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .movie-page .crew-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 12px; margin: 16px 0 0; }
+  .movie-page .crew-grid > div { padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--text) 4%, transparent); border: 1px solid var(--hm-line); }
+  .movie-page .crew-grid dt { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: color-mix(in srgb, var(--text) 52%, transparent); }
+  .movie-page .crew-grid dd { margin: 3px 0 0; font-size: 13px; font-weight: 650; }
 
   /* ---------- videos + photos ---------- */
-  .movie-page .video { flex: 0 0 auto; width: min(230px, 64vw); display: grid; gap: 4px; text-align: left; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; }
-  .movie-page .video-thumb { position: relative; display: block; aspect-ratio: 16/9; border-radius: 10px; overflow: hidden; background: var(--surface-2); }
-  .movie-page .video-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .movie-page .video-thumb i { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .28); color: #fff; }
-  .movie-page .video-thumb i svg { width: 30px; height: 30px; }
-  .movie-page .video strong { font-size: 12.5px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .movie-page .video small { font-size: 11px; color: color-mix(in srgb, var(--text) 55%, transparent); }
-  .movie-page .photo { flex: 0 0 auto; height: 132px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--surface-2); cursor: zoom-in; }
-  .movie-page .photo--tall { height: 180px; }
+  .movie-page .video { flex: 0 0 auto; width: min(240px, 66vw); display: grid; gap: 5px; text-align: left; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; }
+  .movie-page .video-thumb { position: relative; display: block; aspect-ratio: 16/9; border-radius: 14px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--hm-line); transition: transform .25s ease, border-color .25s, box-shadow .25s; }
+  .movie-page .video:hover .video-thumb { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 18px 38px -18px rgba(0, 0, 0, .75); }
+  .movie-page .video-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
+  .movie-page .video:hover .video-thumb img { transform: scale(1.05); }
+  .movie-page .video-thumb i { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(0deg, rgba(0, 0, 0, .45), rgba(0, 0, 0, .12)); color: #fff; }
+  .movie-page .video-thumb i svg { width: 34px; height: 34px; padding: 10px; box-sizing: content-box; border-radius: 50%; background: rgba(0, 0, 0, .45); border: 1px solid rgba(255, 255, 255, .35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .movie-page .video strong { font-size: 12.5px; font-weight: 650; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .movie-page .video small { font-size: 11px; color: color-mix(in srgb, var(--text) 58%, transparent); }
+  .movie-page .photo { flex: 0 0 auto; height: 136px; padding: 0; border: 1px solid var(--hm-line); border-radius: 14px; overflow: hidden; background: var(--surface-2); cursor: zoom-in; transition: transform .25s ease, border-color .25s; }
+  .movie-page .photo:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .movie-page .photo--tall { height: 184px; }
   .movie-page .photo img { height: 100%; width: auto; display: block; }
 
   /* ---------- where to watch ---------- */
-  .movie-page .providers { display: grid; gap: 12px; }
-  .movie-page .provider-group h3 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: color-mix(in srgb, var(--text) 55%, transparent); }
-  .movie-page .provider-list { display: flex; flex-wrap: wrap; gap: 10px; }
-  .movie-page .provider { display: grid; justify-items: center; gap: 3px; width: 58px; text-align: center; }
-  .movie-page .provider img { width: 44px; height: 44px; border-radius: 11px; object-fit: cover; }
-  .movie-page .provider small { font-size: 10px; line-height: 1.2; color: color-mix(in srgb, var(--text) 62%, transparent); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .movie-page .select { height: 32px; font-size: 13px; padding: 0 10px; border-radius: 10px; }
+  .movie-page .providers { display: grid; gap: 14px; padding: 14px 16px; border-radius: 18px; background: color-mix(in srgb, var(--text) 4%, transparent); border: 1px solid var(--hm-line); }
+  .movie-page .providers[hidden] { display: none; }
+  .movie-page .provider-group h3 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: color-mix(in srgb, var(--text) 55%, transparent); }
+  .movie-page .provider-list { display: flex; flex-wrap: wrap; gap: 12px; }
+  .movie-page .provider { display: grid; justify-items: center; gap: 4px; width: 60px; text-align: center; }
+  .movie-page .provider img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .7); transition: transform .2s; }
+  .movie-page .provider:hover img { transform: scale(1.08); }
+  .movie-page .provider small { font-size: 10px; line-height: 1.2; color: color-mix(in srgb, var(--text) 64%, transparent); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .movie-page .select { height: 34px; font-size: 13px; padding: 0 12px; border-radius: 999px; }
 
   /* ---------- details ---------- */
-  .movie-page .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; }
-  .movie-page .facts > div { padding: 9px 11px; border-radius: 11px; background: color-mix(in srgb, var(--text) 4%, transparent); border: 1px solid color-mix(in srgb, var(--text) 7%, transparent); min-width: 0; }
-  .movie-page .facts dt { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: color-mix(in srgb, var(--text) 52%, transparent); }
-  .movie-page .facts dd { margin: 3px 0 0; font-size: 13px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  .movie-page .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin: 0; }
+  .movie-page .facts > div { padding: 11px 13px; border-radius: 16px; background: linear-gradient(180deg, color-mix(in srgb, var(--text) 6%, transparent), color-mix(in srgb, var(--text) 3%, transparent)); border: 1px solid var(--hm-line); min-width: 0; transition: border-color .25s; }
+  .movie-page .facts > div:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+  .movie-page .facts dt { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: color-mix(in srgb, var(--text) 52%, transparent); }
+  .movie-page .facts dd { margin: 4px 0 0; font-size: 13.5px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
 
   /* ---------- reviews ---------- */
-  .movie-page .reviews { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; align-items: start; }
-  .movie-page .review { padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--text) 4%, transparent); border: 1px solid color-mix(in srgb, var(--text) 8%, transparent); min-width: 0; }
-  .movie-page .review header { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 6px; font-size: 13px; }
-  .movie-page .review header .avatar { width: 26px; height: 26px; font-size: 11px; }
-  .movie-page .review header .rate { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #f5c518; }
+  .movie-page .reviews { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; align-items: start; }
+  .movie-page .review { padding: 14px 16px; border-radius: 18px; background: linear-gradient(180deg, color-mix(in srgb, var(--text) 7%, var(--surface)), var(--surface)); border: 1px solid var(--hm-line); min-width: 0; transition: border-color .25s; }
+  .movie-page .review:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+  .movie-page .review header { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 8px; font-size: 13px; }
+  .movie-page .review header .avatar { width: 28px; height: 28px; font-size: 11px; }
+  .movie-page .review header .rate { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: #f5c518; }
   .movie-page .review header .rate svg { width: 11px; height: 11px; fill: currentColor; }
   .movie-page .review header time { margin-left: auto; font-size: 11.5px; }
-  .movie-page .review-text { margin: 0; font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; }
+  .movie-page .review-text { margin: 0; font-size: 13.5px; line-height: 1.6; overflow-wrap: anywhere; }
+
+  /* ---------- laptops and desktops ---------- */
+  @media (min-width: 1024px) {
+    .movie-page .mhero-wrap { padding-top: 8px; }
+    .movie-page .mhero-inner { gap: 44px; padding: 56px clamp(44px, 5vw, 76px); align-items: center; }
+    .movie-page .mhero-poster { width: clamp(220px, 19vw, 280px); border-radius: 20px; }
+    .movie-page .mhero-body { gap: 14px; max-width: 760px; }
+    .movie-page .mhero-title { font-size: clamp(44px, 4.6vw, 70px); }
+    .movie-page .mhero-tagline { font-size: 22px; }
+    .movie-page .mhero-facts { font-size: 14px; gap: 8px 16px; }
+    .movie-page .mhero-overview { font-size: 15.5px; -webkit-line-clamp: 5; line-clamp: 5; max-width: 68ch; }
+    .movie-page .crew-line { gap: 6px 36px; font-size: 13.5px; }
+    .movie-page .subnav-inner { gap: 8px; padding-block: 10px; }
+    .movie-page .subnav a { height: 34px; padding: 0 17px; font-size: 13px; }
+    .movie-page .movie-sections { gap: 40px; padding-block: 30px 64px; }
+    .movie-page .msec .section-head { margin-bottom: 16px; }
+    .movie-page .msec .rail-track { gap: 16px; }
+    .movie-page #feed { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .movie-page #feed .pcard { padding: 18px 20px; }
+    .movie-page #feed .pcard .pcard-title { font-size: 16px; }
+    .movie-page #feed .pcard .pcard-text { font-size: 13.5px; }
+    .movie-page .person { width: 112px; }
+    .movie-page .person-photo { width: 92px; height: 92px; }
+    .movie-page .person strong { font-size: 13px; }
+    .movie-page .person small { font-size: 12px; }
+    .movie-page .crew-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .movie-page .video { width: 280px; }
+    .movie-page .photo { height: 170px; }
+    .movie-page .photo--tall { height: 230px; }
+    .movie-page .providers { padding: 18px 22px; }
+    .movie-page .provider { width: 68px; }
+    .movie-page .provider img { width: 52px; height: 52px; border-radius: 14px; }
+    .movie-page .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .movie-page .facts > div { padding: 14px 16px; }
+    .movie-page .reviews { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .movie-page .review { padding: 18px 20px; }
+  }
+  @media (min-width: 641px) and (max-width: 1023px) {
+    .movie-page .mhero-inner { padding: 34px 30px; gap: 26px; align-items: center; }
+    .movie-page .mhero-poster { width: clamp(150px, 22vw, 200px); }
+    .movie-page .mhero-title { font-size: clamp(32px, 6vw, 48px); }
+    .movie-page .movie-sections { gap: 32px; }
+    .movie-page .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
 
   /* ---------- phones ---------- */
   @media (max-width: 640px) {
-    .movie-page .mhero-inner { grid-template-columns: 96px minmax(0, 1fr); gap: 8px 14px; align-items: start; padding-block: 18px 20px; }
+    .movie-page .mhero-wrap { padding-top: 4px; }
+    .movie-page .subnav-inner { scroll-snap-type: x proximity; scroll-padding-inline: 16px; padding-block: 8px; }
+    .movie-page .subnav a { scroll-snap-align: start; height: 34px; padding: 0 14px; }
+    .movie-page .dprev-all { width: calc(100% - 24px); justify-content: center; height: 46px; }
+    .movie-page .providers { padding: 12px 14px; }
+    .movie-page .crew-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .movie-page .video { width: min(250px, 72vw); }
+    .movie-page .msec .rail-track { gap: 10px; scroll-snap-type: x proximity; }
+    .movie-page .msec .rail-track > * { scroll-snap-align: start; }
+    .movie-page .mhero { border-radius: 24px; }
+    .movie-page .mhero::after { display: none; }
+    .movie-page .mhero-aurora { animation-duration: 22s; }
+    .movie-page .mhero-inner { grid-template-columns: 96px minmax(0, 1fr); gap: 8px 14px; align-items: start; padding: 22px 16px 20px; }
     .movie-page .mhero-body { display: contents; }
-    .movie-page .mhero-poster { width: 96px; grid-row: 1 / span 3; border-radius: 10px; }
-    .movie-page .mhero-title { grid-column: 2; grid-row: 1; font-size: 22px; align-self: end; }
-    .movie-page .mhero-tagline { grid-column: 2; grid-row: 2; font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .movie-page .mhero-poster { width: 96px; grid-row: 1 / span 3; border-radius: 12px; }
+    .movie-page .mhero-title { grid-column: 2; grid-row: 1; font-size: 25px; align-self: end; }
+    .movie-page .mhero-tagline { grid-column: 2; grid-row: 2; font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .movie-page .mhero-facts { grid-column: 2; grid-row: 3; gap: 4px 9px; font-size: 12px; align-self: start; }
     .movie-page .mhero-body > .chips, .movie-page .mhero-overview, .movie-page .crew-line, .movie-page .mhero .hero-actions { grid-column: 1 / -1; }
     .movie-page .mhero-body > .chips { margin-top: 2px; }
-    .movie-page .mhero-overview { font-size: 13.5px; -webkit-line-clamp: 5; }
+    .movie-page .mhero-overview { font-size: 13.5px; -webkit-line-clamp: 5; line-clamp: 5; }
     .movie-page .crew-line { gap: 4px 18px; }
     .movie-page .mhero .hero-actions { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; width: 100%; }
-    .movie-page .mhero .hero-actions .btn { height: 38px; padding: 0 8px; font-size: 12.5px; justify-content: center; white-space: nowrap; gap: 5px; }
-    .movie-page .mhero-shade { background: linear-gradient(0deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 50%, color-mix(in srgb, var(--bg) 35%, transparent) 100%), linear-gradient(180deg, color-mix(in srgb, var(--bg) 65%, transparent) 0%, transparent 30%); }
+    .movie-page .kv-cta { height: 44px; padding: 0 8px; font-size: 12.5px; gap: 5px; }
     .movie-page .movie-sections { gap: 22px; padding-block: 16px 28px; }
-    .movie-page #feed { grid-template-columns: minmax(0, 1fr); }
-    .movie-page .reviews { grid-template-columns: minmax(0, 1fr); }
+    .movie-page #feed, .movie-page .reviews { grid-template-columns: minmax(0, 1fr); }
     .movie-page .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .movie-page .person { width: 84px; }
-    .movie-page .person-photo { width: 66px; height: 66px; }
+    .movie-page .person { width: 86px; }
+    .movie-page .person-photo { width: 68px; height: 68px; }
     .movie-page .photo { height: 112px; }
     .movie-page .photo--tall { height: 156px; }
+  }
+  @media (max-width: 380px) {
+    .movie-page .mhero-inner { grid-template-columns: 84px minmax(0, 1fr); gap: 8px 12px; padding: 18px 14px 16px; }
+    .movie-page .mhero-poster { width: 84px; }
+    .movie-page .mhero-title { font-size: 22px; }
+    .movie-page .mhero .hero-actions { grid-template-columns: 1fr 1fr; }
+    .movie-page .mhero .hero-actions .kv-cta--main { grid-column: 1 / -1; }
+    .movie-page .facts { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (hover: none) {
+    .movie-page #feed .pcard:hover, .movie-page .person:hover, .movie-page .video:hover .video-thumb, .movie-page .photo:hover, .movie-page .mhero-poster:hover { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .movie-page .mhero-aurora { animation: none !important; }
+    .movie-page :is(.kv-cta, .chip, .person, .video-thumb, .video-thumb img, .photo, .mhero-poster, #feed .pcard) { transition: none; }
   }
 </style>
 
 <main class="page page--flush">
 
   <!-- ============ HERO ============ -->
-  <section class="mhero">
-    <% if (m.backdrop) { %><img class="mhero-img" src="<%= m.backdrop %>" srcset="<%= m.backdropSm %> 780w, <%= m.backdrop %> 1280w" sizes="100vw" alt="" fetchpriority="high" decoding="async"><% } %>
-    <div class="mhero-shade"></div>
-    <div class="shell mhero-inner">
-      <% if (m.poster) { %>
-        <img class="mhero-poster" src="<%= m.poster %>" alt="<%= m.title %> poster" width="342" height="513" decoding="async" data-lightbox="<%= m.posterLg %>" data-egg="poster">
-      <% } else { %>
-        <div class="mhero-poster mhero-poster--none"><%- include('partials/icon', { n: 'film' }) %></div>
-      <% } %>
+  <div class="shell mhero-wrap">
+    <section class="mhero" id="mhero">
+      <div class="mhero-aurora" aria-hidden="true"></div>
+      <% if (m.backdrop) { %><img class="mhero-img" src="<%= m.backdrop %>" srcset="<%= m.backdropSm %> 780w, <%= m.backdrop %> 1280w" sizes="100vw" alt="" fetchpriority="high" decoding="async"><% } %>
+      <div class="mhero-shade" aria-hidden="true"></div>
 
-      <div class="mhero-body">
-        <h1 class="mhero-title"><%= m.title %><% if (m.year) { %> <small>(<%= m.year %>)</small><% } %></h1>
-        <% if (m.tagline) { %><p class="mhero-tagline">“<%= m.tagline %>”</p><% } %>
-
-        <div class="mhero-facts">
-          <% if (m.percent) { %>
-            <span class="ring <%= tone %>" style="--p:<%= m.percent %>" data-egg="ring" title="<%= m.voteAvg.toFixed(1) %>/10 from <%= m.voteCount.toLocaleString('en-US') %> votes on TMDB"><b><%= m.percent %><sup>%</sup></b></span>
-          <% } %>
-          <% if (m.certification) { %><span class="cert"><%= m.certification %></span><% } %>
-          <% if (m.date) { %><span><%= longDate(m.date) %></span><% } %>
-          <% if (m.isTv && m.seasonCount) { %><span><%= m.seasonCount %> season<%= m.seasonCount === 1 ? '' : 's' %><% if (m.episodeCount) { %> · <%= m.episodeCount %> ep<% } %></span><% } %>
-          <% if (m.runtime) { %><span><%= runtime(m.runtime) %><%= m.isTv ? ' / ep' : '' %></span><% } %>
-          <% if (m.status && m.status !== 'Released') { %><span class="pill"><%= m.status %></span><% } %>
-          <% if (m.language) { %><span class="pill"><%= m.language.toUpperCase() %></span><% } %>
-        </div>
-
-        <div class="chips">
-          <% m.genres.forEach((g) => { %><a class="chip" href="/genre/<%= g.id %>"><%= g.name %></a><% }) %>
-        </div>
-
-        <% if (m.overview) { %><p class="mhero-overview"><%= m.overview %></p><% } %>
-
-        <% if (m.keyCrew.length) { %>
-          <dl class="crew-line">
-            <% m.keyCrew.slice(0, 3).forEach((c) => { %>
-              <div><dt><%= c.label %></dt><dd><% c.people.forEach((p, i) => { %><a href="/person/<%= p.id %>"><%= p.name %></a><%= i < c.people.length - 1 ? ', ' : '' %><% }) %></dd></div>
-            <% }) %>
-          </dl>
+      <div class="mhero-inner">
+        <% if (m.poster) { %>
+          <img class="mhero-poster" src="<%= m.poster %>" alt="<%= m.title %> poster" width="342" height="513" decoding="async" data-lightbox="<%= m.posterLg %>" data-egg="poster">
+        <% } else { %>
+          <div class="mhero-poster mhero-poster--none"><%- include('partials/icon', { n: 'film' }) %></div>
         <% } %>
 
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#discussions" data-act="compose"><%- include('partials/icon', { n: 'chat' }) %> Start a discussion</a>
-          <% if (trailer) { %><button type="button" class="btn btn-glass" data-video="<%= trailer.key %>"><%- include('partials/icon', { n: 'play' }) %> Trailer</button><% } %>
-          <button type="button" class="btn btn-glass" data-share-movie data-url="<%= m.url %>" data-title="<%= m.title %>"><%- include('partials/icon', { n: 'share' }) %> Share</button>
+        <div class="mhero-body">
+          <h1 class="mhero-title"><%= m.title %><% if (m.year) { %> <small>(<%= m.year %>)</small><% } %></h1>
+          <% if (m.tagline) { %><p class="mhero-tagline">“<%= m.tagline %>”</p><% } %>
+
+          <div class="mhero-facts">
+            <% if (m.percent) { %>
+              <span class="ring <%= tone %>" style="--p:<%= m.percent %>" data-egg="ring" title="<%= m.voteAvg.toFixed(1) %>/10 from <%= m.voteCount.toLocaleString('en-US') %> votes on TMDB"><b><%= m.percent %><sup>%</sup></b></span>
+            <% } %>
+            <% if (m.certification) { %><span class="cert"><%= m.certification %></span><% } %>
+            <% if (m.date) { %><span><%= longDate(m.date) %></span><% } %>
+            <% if (m.isTv && m.seasonCount) { %><span><%= m.seasonCount %> season<%= m.seasonCount === 1 ? '' : 's' %><% if (m.episodeCount) { %> · <%= m.episodeCount %> ep<% } %></span><% } %>
+            <% if (m.runtime) { %><span><%= runtime(m.runtime) %><%= m.isTv ? ' / ep' : '' %></span><% } %>
+            <% if (m.status && m.status !== 'Released') { %><span class="pill"><%= m.status %></span><% } %>
+            <% if (m.language) { %><span class="pill"><%= m.language.toUpperCase() %></span><% } %>
+          </div>
+
+          <div class="chips">
+            <% m.genres.forEach((g) => { %><a class="chip" href="/genre/<%= g.id %>"><%= g.name %></a><% }) %>
+          </div>
+
+          <% if (m.overview) { %><p class="mhero-overview"><%= m.overview %></p><% } %>
+
+          <% if (m.keyCrew.length) { %>
+            <dl class="crew-line">
+              <% m.keyCrew.slice(0, 3).forEach((c) => { %>
+                <div><dt><%= c.label %></dt><dd><% c.people.forEach((p, i) => { %><a href="/person/<%= p.id %>"><%= p.name %></a><%= i < c.people.length - 1 ? ', ' : '' %><% }) %></dd></div>
+              <% }) %>
+            </dl>
+          <% } %>
+
+          <div class="hero-actions">
+            <a class="kv-cta kv-cta--main" href="#discussions" data-act="compose"><%- include('partials/icon', { n: 'chat' }) %><span>Start a discussion</span></a>
+            <% if (trailer) { %><button type="button" class="kv-cta kv-cta--glass" data-video="<%= trailer.key %>"><%- include('partials/icon', { n: 'play' }) %><span>Trailer</span></button><% } %>
+            <button type="button" class="kv-cta kv-cta--glass" data-share-movie data-url="<%= m.url %>" data-title="<%= m.title %>"><%- include('partials/icon', { n: 'share' }) %><span>Share</span></button>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <!-- sticky section nav -->
   <nav class="subnav" aria-label="On this page" data-spy>
@@ -483,5 +573,35 @@
 
   </div>
 </main>
+
+<script>
+  /* Theme helper (looks only): readable text colour (--pf-on) on buttons filled with the theme accent. Same helper as the home page. */
+  (function () {
+    var root = document.documentElement;
+    function rgbOf(v) {
+      var p = document.createElement('i'); p.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;background:' + v;
+      document.body.appendChild(p); var s = getComputedStyle(p).backgroundColor; p.remove();
+      var n = s.match(/[\d.]+/g); if (!n || n.length < 3) return null;
+      var k = s.indexOf('color(') === 0 ? 255 : 1; return [n[0] * k, n[1] * k, n[2] * k];
+    }
+    function lum(c) { return [c[0], c[1], c[2]].map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce(function (a, v, i) { return a + v * [.2126, .7152, .0722][i]; }, 0); }
+    function apply() {
+      var a = rgbOf('var(--accent, #f5b544)'), b = rgbOf('var(--accent-2, var(--accent, #f97316))');
+      if (!a) return; var l = b ? (lum(a) + lum(b)) / 2 : lum(a);
+      root.style.setProperty('--pf-on', l > .38 ? '#1a1205' : '#fff');
+    }
+    apply();
+    try { new MutationObserver(apply).observe(root, { attributes: true }); new MutationObserver(apply).observe(document.body, { attributes: true }); } catch (e) {}
+  })();
+</script>
+
+<script>
+  /* Hero life: pause the aurora while the hero is off screen. */
+  (function () {
+    var hero = document.getElementById('mhero');
+    if (!hero || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (en) { hero.classList.toggle('is-off', !en[0].isIntersecting); }, { threshold: 0 }).observe(hero);
+  })();
+</script>
 
 <%- include('partials/foot') %>

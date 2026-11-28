@@ -2,19 +2,23 @@
 <script src="/js/watchlist.js?v=<%= locals.wlV || assetV %>" defer data-watchlist data-me="<%= me ? 1 : 0 %>"></script>
 <style>
   /* =====================================================================
-     NAV — one controlled breakpoint (820px) so nothing goes missing on phones.
-     Desktop: refined glass top bar.  Phone: slim top bar (search · alerts · profile menu)
-     + a glass bottom bar (Home · Talk · New · Watchlist · Me).
+     NAV v2 — same ecosystem as Home / Profile: ink glass, gold-teal gradient.
+     One controlled breakpoint (820px). Desktop: glass top bar.
+     Phone: slim top bar + glass bottom bar (Home · Talk · New · Watchlist · Me).
      ===================================================================== */
+  :root { --nv-grad: linear-gradient(135deg, var(--accent-2, var(--accent)), var(--accent)); --nv-on: var(--pf-on, #1a1205); }
 
   /* ---------- top bar finish (all sizes) ---------- */
   #topnav {
-    -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25);
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3);
     border-bottom: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+    box-shadow: 0 14px 34px -26px rgba(0, 0, 0, .8);
   }
-  #topnav .brand { font-weight: 800; letter-spacing: -.03em; text-decoration: none; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+  #topnav :is(a, button):focus-visible, .bottomnav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #topnav .brand { font-size: 22px; font-weight: 800; letter-spacing: -.04em; text-decoration: none; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+  #topnav .brand span { background: var(--nv-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; padding-right: .03em; }
 
-  /* back button + brand grouped on the left */
   #topnav .topnav-left { display: flex; align-items: center; gap: 10px; flex: none; }
 
   /* round icon buttons */
@@ -24,51 +28,53 @@
     transition: background .2s ease, color .2s ease, transform .2s ease;
   }
   #topnav .icon-btn svg { width: 19px; height: 19px; }
-  #topnav .icon-btn:hover { background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); }
+  #topnav .icon-btn:hover { background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--text); }
   #topnav .icon-btn:active { transform: scale(.92); }
   #topnav .topnav-bell.on, #topnav .topnav-curate-m.on { color: var(--accent); }
   #topnav .topnav-curate-m { display: none; }
   #topnav .topnav-bell .badge-dot {
     position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; text-align: center;
-    font: 700 10px/16px var(--font); font-style: normal; color: #fff; background: var(--accent); box-shadow: 0 0 0 2px var(--bg);
+    font: 700 10px/16px var(--font); font-style: normal; color: var(--nv-on); background: var(--nv-grad); box-shadow: 0 0 0 2px var(--bg);
   }
 
-  /* avatar button: soft ring */
+  /* avatar button: gradient ring */
   #topnav .avatar--btn { cursor: pointer; border: 0; box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px color-mix(in srgb, var(--text) 18%, transparent); transition: box-shadow .2s ease, transform .2s ease; }
-  #topnav .avatar--btn:hover { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px color-mix(in srgb, var(--accent) 75%, transparent); }
+  #topnav .avatar--btn:hover { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px color-mix(in srgb, var(--accent) 80%, transparent); }
   #topnav .avatar--btn:active { transform: scale(.94); }
 
-  /* hollow pill buttons (match the rest of the site) */
+  /* primary pill: gold-teal gradient like the Home / Profile buttons */
   #topnav .topnav-new, #topnav .topnav-join {
-    display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 16px; margin: 0; border-radius: 999px;
-    font: 500 12.5px/1 var(--font); letter-spacing: .03em; color: #fff; white-space: nowrap; text-decoration: none; background: transparent; box-shadow: none;
-    border: 1px solid color-mix(in srgb, var(--accent) 85%, #fff 10%); transition: transform .2s ease, background .2s ease, border-color .2s ease;
+    position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 18px; margin: 0; border-radius: 999px;
+    font: 700 12.5px/1 var(--font); letter-spacing: .01em; color: var(--nv-on); white-space: nowrap; text-decoration: none; background: var(--nv-grad); border: 0;
+    box-shadow: 0 12px 28px -14px color-mix(in srgb, var(--accent) 85%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .22);
+    transition: transform .2s ease, filter .2s ease;
   }
   #topnav .topnav-new svg { width: 15px; height: 15px; }
-  #topnav .topnav-new:hover, #topnav .topnav-join:hover { background: var(--accent); border-color: var(--accent); transform: translateY(-1px); }
+  #topnav .topnav-new:hover, #topnav .topnav-join:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  #topnav .topnav-new:active, #topnav .topnav-join:active { transform: scale(.97); }
   #topnav .topnav-login {
     display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 14px; border-radius: 999px; text-decoration: none;
-    font: 500 12.5px/1 var(--font); letter-spacing: .03em; color: color-mix(in srgb, var(--text) 82%, transparent); background: transparent; border: 1px solid transparent; box-shadow: none;
+    font: 600 12.5px/1 var(--font); letter-spacing: .01em; color: color-mix(in srgb, var(--text) 82%, transparent); background: transparent; border: 1px solid transparent; box-shadow: none;
     transition: background .2s ease, color .2s ease;
   }
   #topnav .topnav-login:hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
 
   /* ---------- account menu (shared) ---------- */
   #topnav .menu-pop {
-    padding: 6px; border-radius: 16px; background: color-mix(in srgb, var(--surface) 94%, transparent);
-    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
-    border: 1px solid color-mix(in srgb, var(--text) 12%, transparent); box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .75);
+    padding: 6px; border-radius: 18px; background: color-mix(in srgb, var(--surface) 95%, transparent);
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    border: 1px solid color-mix(in srgb, var(--text) 12%, transparent); box-shadow: 0 28px 60px -20px rgba(0, 0, 0, .8);
   }
-  #topnav .menu-who { padding: 10px 12px 8px; font-size: 12.5px; font-weight: 600; letter-spacing: .01em; color: color-mix(in srgb, var(--text) 58%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #topnav .menu-who { padding: 10px 12px 8px; font-size: 12.5px; font-weight: 700; letter-spacing: .01em; color: color-mix(in srgb, var(--text) 58%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #topnav .menu-pop a, #topnav .menu-pop button {
-    display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px;
+    display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 12px; border: 0; border-radius: 12px;
     background: none; color: inherit; font: 500 14px/1.2 var(--font); text-align: left; cursor: pointer; text-decoration: none;
     transition: background .15s ease;
   }
-  #topnav .menu-pop a:hover, #topnav .menu-pop button:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+  #topnav .menu-pop a:hover, #topnav .menu-pop button:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
   #topnav .menu-pop svg { width: 17px; height: 17px; flex: none; opacity: .8; }
   #topnav .menu-pop .menu-sep { height: 1px; margin: 6px 4px; background: color-mix(in srgb, var(--text) 10%, transparent); }
-  #topnav .menu-pop .menu-badge { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: #fff; background: var(--accent); }
+  #topnav .menu-pop .menu-badge { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: var(--nv-on); background: var(--nv-grad); }
   #topnav .menu-pop .menu-theme { display: none; }
 
   /* ---------- full-screen search ---------- */
@@ -79,6 +85,7 @@
   }
   #search-overlay .search-form:focus-within { border-color: color-mix(in srgb, var(--accent) 75%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
   #search-overlay .search-form > svg { flex: none; width: 19px; height: 19px; color: color-mix(in srgb, var(--text) 55%, transparent); }
+  #search-overlay .search-form:focus-within > svg { color: var(--accent); }
   #search-overlay .search-form input { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; box-shadow: none; font: 500 16px/1 var(--font); color: var(--text); -webkit-appearance: none; appearance: none; }
   #search-overlay .search-form input::placeholder { color: color-mix(in srgb, var(--text) 45%, transparent); }
   #search-overlay .search-form input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
@@ -86,19 +93,20 @@
   #search-overlay .search-hint { margin-top: 14px; text-align: center; font-size: 12.5px; color: color-mix(in srgb, var(--text) 50%, transparent); }
   #search-overlay kbd { display: inline-block; padding: 2px 7px; border-radius: 6px; font: 600 11px/1.3 var(--font); color: color-mix(in srgb, var(--text) 80%, transparent); background: color-mix(in srgb, var(--text) 8%, transparent); border: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
 
-
-    #topnav .nav-wrapped svg, #topnav .nav-curate svg { width: 15px; height: 15px; margin-right: 6px; flex: none; }
+  #topnav .nav-wrapped svg, #topnav .nav-curate svg { width: 15px; height: 15px; margin-right: 6px; flex: none; }
   #topnav .topnav-links a.nav-wrapped:not(.on), #topnav .topnav-links a.nav-curate:not(.on) { color: var(--accent); }
+
   /* ---------- desktop (≥ 821px) ---------- */
   @media (min-width: 821px) {
     #topnav .topnav-links { display: flex; align-items: center; gap: 4px; }
     #topnav .topnav-links a {
       display: inline-flex; align-items: center; height: 36px; padding: 0 15px; border-radius: 999px; text-decoration: none;
-      font: 500 13.5px/1 var(--font); letter-spacing: .01em; color: color-mix(in srgb, var(--text) 68%, transparent);
-      transition: background .2s ease, color .2s ease;
+      font: 600 13.5px/1 var(--font); letter-spacing: .005em; color: color-mix(in srgb, var(--text) 66%, transparent);
+      transition: background .2s ease, color .2s ease, box-shadow .2s ease;
     }
-    #topnav .topnav-links a:hover { color: var(--text); background: color-mix(in srgb, var(--text) 7%, transparent); }
-    #topnav .topnav-links a.on { color: var(--text); background: color-mix(in srgb, var(--text) 11%, transparent); }
+    #topnav .topnav-links a:hover { color: var(--text); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    #topnav .topnav-links a.on { color: var(--nv-on); background: var(--nv-grad); box-shadow: 0 10px 26px -12px color-mix(in srgb, var(--accent) 85%, transparent); }
+    #topnav .topnav-links a.on svg { color: inherit; }
     #topnav .topnav-right { display: flex; align-items: center; gap: 6px; }
     #topnav .topnav-new { margin: 0 4px; }
     .bottomnav { display: none; }
@@ -110,7 +118,7 @@
     #topnav .topnav-links a { padding: 0 10px; font-size: 13px; }
     #topnav .nav-wrapped svg, #topnav .nav-curate svg { display: none; }
     #topnav .topnav-new span { display: none; }
-    #topnav .topnav-new { padding: 0 12px; }
+    #topnav .topnav-new { padding: 0 13px; }
   }
 
   /* ---------- phone / small tablet (≤ 820px) ---------- */
@@ -127,7 +135,7 @@
     #topnav .menu-pop { right: 0; left: auto; min-width: 224px; max-width: calc(100vw - 20px); max-height: calc(100vh - 80px); overflow-y: auto; }
     #topnav .menu-pop .menu-theme { display: flex; }
     /* logged-out: compact Log in + Sign up stay visible */
-    #topnav .topnav-login, #topnav .topnav-join { display: inline-flex; height: 32px; padding: 0 12px; font-size: 13px; margin-left: 2px; }
+    #topnav .topnav-login, #topnav .topnav-join { display: inline-flex; height: 34px; padding: 0 13px; font-size: 13px; margin-left: 2px; }
 
     #search-overlay .search-form { height: 50px; padding-left: 16px; }
     #search-overlay .search-form input { font-size: 16px; }   /* stops iOS zooming on focus */
@@ -135,9 +143,9 @@
     /* ---------- bottom bar ---------- */
     .bottomnav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); min-height: 60px; border-radius: 20px 20px 0 0;
-      background: color-mix(in srgb, var(--bg) 82%, transparent);
-      -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); min-height: 60px; border-radius: 22px 22px 0 0;
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
+      -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3);
       border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
       box-shadow: 0 -14px 34px -22px rgba(0, 0, 0, .8);
     }
@@ -150,20 +158,20 @@
     .bottomnav a span { line-height: 1; white-space: nowrap; }
     .bottomnav a.on { color: var(--text); }
     .bottomnav a.on svg { color: var(--accent); }
-    /* active: soft accent pill behind the icon */
+    /* active: soft gradient pill behind the icon */
     .bottomnav a.on::before {
-      content: ''; position: absolute; z-index: -1; top: 3px; left: 50%; width: 46px; height: 28px; transform: translateX(-50%);
-      border-radius: 999px; background: color-mix(in srgb, var(--accent) 17%, transparent);
+      content: ''; position: absolute; z-index: -1; top: 3px; left: 50%; width: 48px; height: 28px; transform: translateX(-50%);
+      border-radius: 999px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent-2, var(--accent)) 26%, transparent), color-mix(in srgb, var(--accent) 24%, transparent));
     }
     .bottomnav a:active { transform: scale(.93); }
 
     /* centre action */
     .bottomnav .bottomnav-new {
-      width: 52px; height: 52px; margin: -24px auto 0; border-radius: 50%; display: grid; place-items: center; color: #fff;
-      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent));
-      border: 4px solid var(--bg); box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--accent) 70%, #000);
+      width: 54px; height: 54px; margin: -26px auto 0; border-radius: 50%; display: grid; place-items: center; color: var(--nv-on);
+      background: var(--nv-grad);
+      border: 4px solid var(--bg); box-shadow: 0 12px 26px -8px color-mix(in srgb, var(--accent) 75%, #000), inset 0 0 0 1px rgba(255, 255, 255, .25);
     }
-    .bottomnav .bottomnav-new svg { width: 22px; height: 22px; color: #fff; }
+    .bottomnav .bottomnav-new svg { width: 22px; height: 22px; color: var(--nv-on); }
     .bottomnav .bottomnav-new::before { display: none; }
 
     .bottomnav .bn-av { width: 24px; height: 24px; font-size: 11px; display: grid; place-items: center; box-shadow: 0 0 0 2px transparent; transition: box-shadow .2s ease; }
@@ -178,6 +186,7 @@
     #topnav .topnav-left { gap: 6px; }
     #topnav .topnav-login { display: none; }
   }
+  @media (prefers-reduced-motion: reduce) { #topnav *, .bottomnav * { transition: none !important; } }
 </style>
 
 <header class="topnav" id="topnav">
@@ -191,7 +200,7 @@
     <a href="/discussions" class="<%= nav === 'discussions' ? 'on' : '' %>"<%- nav === 'discussions' ? ' aria-current="page"' : '' %>>Discussions</a>
     <% if (me) { %><a href="/watchlist" class="<%= nav === 'watchlist' ? 'on' : '' %>"<%- nav === 'watchlist' ? ' aria-current="page"' : '' %>>Watchlist</a><% } %>
     <% if (me) { %><a href="/dashboard" class="<%= nav === 'dashboard' ? 'on' : '' %>"<%- nav === 'dashboard' ? ' aria-current="page"' : '' %>>Dashboard</a><% } %>
-        <% if (me) { %><a href="/wrapped" class="nav-wrapped <%= nav === 'wrapped' ? 'on' : '' %>"<%- nav === 'wrapped' ? ' aria-current="page"' : '' %>><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M21 5h-4"/></svg>Wrapped</a><% } %>
+    <% if (me) { %><a href="/wrapped" class="nav-wrapped <%= nav === 'wrapped' ? 'on' : '' %>"<%- nav === 'wrapped' ? ' aria-current="page"' : '' %>><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M21 5h-4"/></svg>Wrapped</a><% } %>
     <% if (me) { %><a href="/curate" class="nav-curate <%= nav === 'curate' ? 'on' : '' %>"<%- nav === 'curate' ? ' aria-current="page"' : '' %>><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z"/></svg>Curate</a><% } %>
     <a href="/about" class="<%= nav === 'about' ? 'on' : '' %>"<%- nav === 'about' ? ' aria-current="page"' : '' %>>About</a>
   </nav>
@@ -216,7 +225,7 @@
           <a href="/users/<%= encodeURIComponent(me.username) %>" role="menuitem"><%- include('icon', { n: 'user' }) %> My profile</a>
           <a href="/watchlist" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1z"/></svg> My watchlist</a>
           <a href="/dashboard" role="menuitem"><%- include('icon', { n: 'home' }) %> My dashboard</a>
-                    <a href="/wrapped" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M21 5h-4"/></svg> KravN Wrapped</a>
+          <a href="/wrapped" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M21 5h-4"/></svg> KravN Wrapped</a>
           <a href="/curate" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z"/></svg> KravN Curate</a>
           <a href="/notifications" role="menuitem"><%- include('icon', { n: 'bell' }) %> Notifications<% if (unread > 0) { %><span class="menu-badge"><%= unread > 9 ? '9+' : unread %></span><% } %></a>
           <a href="/posts/new" role="menuitem"><%- include('icon', { n: 'plus' }) %> Start a discussion</a>
@@ -255,3 +264,24 @@
   <a href="/login?next=<%= encodeURIComponent(here) %>"><%- include('icon', { n: 'user' }) %><span>Log in</span></a>
   <% } %>
 </nav>
+
+<script>
+  /* Theme helper (looks only): sets --pf-on, the readable text colour on accent-filled buttons, for every page. */
+  (function () {
+    var root = document.documentElement;
+    function rgbOf(v) {
+      var p = document.createElement('i'); p.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;background:' + v;
+      document.body.appendChild(p); var s = getComputedStyle(p).backgroundColor; p.remove();
+      var n = s.match(/[\d.]+/g); if (!n || n.length < 3) return null;
+      var k = s.indexOf('color(') === 0 ? 255 : 1; return [n[0] * k, n[1] * k, n[2] * k];
+    }
+    function lum(c) { return [c[0], c[1], c[2]].map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce(function (a, v, i) { return a + v * [.2126, .7152, .0722][i]; }, 0); }
+    function apply() {
+      var a = rgbOf('var(--accent, #f5b544)'), b = rgbOf('var(--accent-2, var(--accent, #f97316))');
+      if (!a) return; var l = b ? (lum(a) + lum(b)) / 2 : lum(a);
+      root.style.setProperty('--pf-on', l > .38 ? '#1a1205' : '#fff');
+    }
+    apply();
+    try { new MutationObserver(apply).observe(root, { attributes: true }); new MutationObserver(apply).observe(document.body, { attributes: true }); } catch (e) {}
+  })();
+</script>
