@@ -406,6 +406,66 @@
   @media (prefers-reduced-motion: reduce) { .kv-disc .toolbar { transition: none; } }
 </style>
 
+<style>
+  /* =====================================================================
+     POLISH v2 (loaded last): calmer hero (no grain), softer cards, nicer
+     empty / end states, bigger touch targets and tighter phone spacing.
+     ===================================================================== */
+  .kv-disc .dh::after { display: none; }
+  .kv-disc .dh h1 { letter-spacing: -.03em; }
+  .kv-disc .dh-lead { color: rgba(255, 255, 255, .72); }
+  .kv-disc .compose-cta { box-shadow: 0 12px 26px -12px var(--accent); }
+  .kv-disc .compose:hover .compose-cta { filter: brightness(1.08); }
+
+  /* cards */
+  .pgrid .pcard { box-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset; }
+  .pgrid .pcard .pcard-title { font-weight: 700; letter-spacing: -.012em; }
+  .pgrid .pcard .pcard-movie { letter-spacing: .08em; }
+  .pgrid .pcard:focus-within { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .pgrid .pcard .pcard-foot { border-top-color: color-mix(in srgb, var(--text) 12%, transparent); }
+  html[data-disc-view="list"] .pgrid .pcard .pcard-title { font-weight: 700; }
+
+  /* toolbar */
+  .kv-disc .toolbar { border-color: color-mix(in srgb, var(--text) 14%, transparent); }
+  .kv-disc .toolbar .seg a.on { box-shadow: 0 10px 22px -12px var(--accent); }
+  .kv-disc .genre-panel { padding: 8px; }
+  .kv-disc .genre-opt { height: 40px; }
+
+  /* empty + end states */
+  .kv-disc .empty { margin: 8px 0; padding: 48px 18px; border-radius: 22px; border: 1px dashed color-mix(in srgb, var(--text) 22%, transparent);
+    background: radial-gradient(80% 90% at 50% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%); }
+  .kv-disc .empty p { margin: 0; font-size: 15px; }
+  .kv-disc .empty .btn { background: linear-gradient(135deg, var(--accent-2, var(--accent)), var(--accent)); border-color: transparent; }
+  .kv-disc .end { width: fit-content; margin: 22px auto 0; padding: 8px 18px; border-radius: 999px; font-size: 12.5px;
+    background: color-mix(in srgb, var(--text) 5%, transparent); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); }
+  .kv-disc .loader { display: grid; place-items: center; }
+
+  /* laptops: slightly roomier grid */
+  @media (min-width: 1100px) {
+    .kv-disc .toolbar { margin: 18px 0 26px; }
+    .pgrid .pcard .pcard-body { padding: 14px 15px 14px; }
+    .pgrid .pcard .pcard-title { font-size: 14.5px; }
+  }
+
+  /* phones */
+  @media (max-width: 640px) {
+    .pgrid { gap: 12px 10px; }
+    .pgrid .pcard .act { height: 34px; }
+    .pgrid .pcard .act svg { width: 15px; height: 15px; }
+    .kv-disc .genre-opt { height: 44px; }
+    .kv-disc .toolbar .seg a { height: 36px; }
+    .kv-disc .toolbar.is-stuck .seg a { height: 34px; }
+    .kv-disc .empty { padding: 36px 14px; }
+    html[data-disc-view="list"] .pgrid .pcard .act { height: 28px; }
+  }
+  @media (max-width: 380px) {
+    .pgrid { gap: 10px 8px; }
+    .kv-disc .dh { padding: 14px 12px 12px; }
+    .kv-disc .compose-cta { padding: 0 13px; }
+  }
+  @media (hover: none) { .kv-disc .compose:hover { transform: none; } }
+</style>
+
 <main class="page">
   <div class="shell shell--narrow kv-disc">
     <header class="dh">

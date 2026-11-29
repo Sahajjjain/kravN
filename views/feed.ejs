@@ -3,7 +3,7 @@
 <style>
   /* =====================================================================
      KRAVN HOME v4: same ecosystem as Profile / Curate / Wrapped.
-     Ink, gold and teal. Living hero: drifting aurora, moving poster rows, twinkling sparks.
+     Ink, gold and teal. Living hero: drifting aurora and moving poster rows.
      ===================================================================== */
   .hm { --hm-grad: linear-gradient(135deg, var(--accent-2, var(--accent)), var(--accent)); --hm-on: var(--pf-on, #1a1205);
     --hm-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
@@ -26,28 +26,22 @@
   .kv-col:nth-child(odd) { opacity: .78; }
   .kv-col img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; background: #14171c; pointer-events: none; -webkit-user-drag: none; border: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 14px 34px -14px rgba(0, 0, 0, .85); }
   @keyframes kvRun { to { transform: translateY(-50%); } }
-  .kv-hero.is-off :is(.kv-col, .kv-aurora, .kv-spark i) { animation-play-state: paused; }
+  .kv-hero.is-off :is(.kv-col, .kv-aurora) { animation-play-state: paused; }
 
-  /* readability shade, cursor glow, grain */
+  /* readability shade */
   .kv-shade { position: absolute; z-index: -1; inset: 0; pointer-events: none;
     background: linear-gradient(90deg, #0a0c10 0%, rgba(10, 12, 16, .9) 36%, rgba(10, 12, 16, .35) 78%, rgba(10, 12, 16, .55) 100%),
       linear-gradient(0deg, rgba(10, 12, 16, .85) 0%, transparent 38%); }
-  .kv-hero::after { content: ""; position: absolute; z-index: 0; inset: 0; opacity: .08; mix-blend-mode: overlay; pointer-events: none;
-    background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-
-  /* a little movie magic: twinkling sparks */
-  .kv-spark { position: absolute; z-index: 0; inset: 0; pointer-events: none; }
-  .kv-spark i { position: absolute; width: var(--s, 3px); height: var(--s, 3px); border-radius: 50%; background: #fff; opacity: 0; box-shadow: 0 0 10px 2px color-mix(in srgb, var(--accent) 70%, #fff); animation: kvTwinkle 4.2s ease-in-out infinite var(--dl, 0s); }
-  @keyframes kvTwinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: .9; transform: scale(1); } }
 
   .kv-body { position: relative; z-index: 1; width: 100%; box-sizing: border-box; padding: clamp(26px, 4.4vw, 54px); display: grid; gap: 14px; justify-items: start; min-width: 0; }
   .kv-chip { display: inline-flex; align-items: center; gap: 9px; height: 32px; padding: 0 14px 0 5px; margin: 0; border-radius: 999px; font: 600 12.5px/1 var(--font); color: rgba(255, 255, 255, .85); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16); }
   .kv-chip b { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font: 800 11px/1 var(--font); color: var(--hm-on); background: var(--hm-grad); }
   .kv-chip--plain { padding-left: 14px; }
-  .kv-title { margin: 0; font-size: clamp(52px, 9vw, 104px); font-weight: 800; line-height: .95; letter-spacing: -.05em; color: #fff; white-space: nowrap; }
+  .kv-title { margin: 0; font-size: clamp(42px, 6.4vw, 76px); font-weight: 800; line-height: .95; letter-spacing: -.05em; color: #fff; white-space: nowrap; }
   .kv-title span { background: var(--hm-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; padding-right: .04em; }
   .kv-tag { margin: 0; font: 500 clamp(20px, 2.7vw, 32px)/1.25 var(--hm-serif); letter-spacing: -.01em; color: rgba(255, 255, 255, .92); }
-  .kv-rot { display: inline-grid; vertical-align: bottom; font-style: italic; }
+  .kv-tag-pre, .kv-tag-post { white-space: nowrap; }
+  .kv-rot { display: inline-grid; vertical-align: bottom; font-style: italic; text-align: left; }
   .kv-rot span { grid-area: 1 / 1; opacity: 0; transform: translateY(.5em); transition: opacity .45s ease, transform .45s ease; background: var(--hm-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; padding-right: .06em; }
   .kv-rot span.on { opacity: 1; transform: none; }
   .kv-sub { margin: 0; max-width: 50ch; font-size: 15px; line-height: 1.6; color: rgba(255, 255, 255, .68); }
@@ -57,8 +51,6 @@
   .kv-cta svg { width: 16px; height: 16px; flex: none; }
   .kv-cta:hover { transform: translateY(-1px); } .kv-cta:active { transform: scale(.97); }
   .kv-cta--main { color: var(--hm-on); background: var(--hm-grad); box-shadow: 0 18px 44px -16px color-mix(in srgb, var(--accent) 80%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .25); }
-  .kv-cta--main::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg); pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent); animation: kvShine 5s ease-in-out 1.2s infinite; }
-  @keyframes kvShine { 0%, 70% { left: -60%; } 100% { left: 130%; } }
   .kv-cta--main:hover { filter: brightness(1.06); }
   .kv-cta--glass { color: #fff; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .24); }
   .kv-cta--glass:hover { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .4); }
@@ -125,12 +117,11 @@
   @media (max-width: 640px) {
     .kv-hero { min-height: 0; margin-top: 10px; border-radius: 24px; }
     .kv-aurora { animation-duration: 22s; }
-    .kv-hero::after { display: none; }
     .kv-wall { inset: -24% -34%; gap: 6px; opacity: .5; transform: rotateX(16deg) rotateY(-10deg) rotateZ(-7deg) scale(1); }
     .kv-col { gap: 6px; } .kv-col img { border-radius: 6px; }
     .kv-shade { background: radial-gradient(80% 70% at 20% 40%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%), linear-gradient(0deg, rgba(10, 12, 16, .95) 0%, rgba(10, 12, 16, .78) 55%, rgba(10, 12, 16, .55) 100%); }
     .kv-body { padding: 24px 18px 22px; gap: 10px; }
-    .kv-title { font-size: clamp(52px, 17vw, 72px); }
+    .kv-title { font-size: clamp(40px, 13vw, 54px); }
     .kv-tag { font-size: 20px; }
     .kv-sub { font-size: 14px; }
     .hero-actions { width: 100%; display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
@@ -147,10 +138,27 @@
     .rail-track--posts .pcard .act svg { width: 14px; height: 14px; }
     .kv-join { margin-top: 22px; border-radius: 22px; } .kv-join .kv-cta { width: 100%; }
   }
-  @media (hover: none) { .rail-track--posts .pcard:hover { transform: none; } }
+  /* phones: lighter hero (fewer poster columns), bigger tap targets, swipe-snapping rails */
+  @media (max-width: 640px) {
+    .kv-col:nth-child(n+5) { display: none; }
+    .kv-col { will-change: auto; }
+    .kv-tag-pre, .kv-tag-post { white-space: normal; }
+    .kv-chip { height: 30px; font-size: 12px; }
+    .hm .rail-track { scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
+    .hm .rail-track > * { scroll-snap-align: start; }
+    .rail-btn { display: none; }
+    .hm .loader { padding: 16px 0; }
+  }
+  @media (max-width: 380px) {
+    .kv-body { padding: 20px 14px 18px; }
+    .kv-title { font-size: 40px; }
+    .kv-tag { font-size: 18px; }
+    .hero-actions { grid-template-columns: 1fr; }
+    .rail-track--posts .pcard { width: 128px; max-width: 128px; }
+  }
+  @media (hover: none) { .rail-track--posts .pcard:hover, .kv-cta:hover { transform: none; } }
   @media (prefers-reduced-motion: reduce) {
-    .kv-col, .kv-aurora, .kv-join::before, .kv-cta--main::after, .kv-spark i, .kv-live i { animation: none !important; }
-    .kv-cta--main::after, .kv-spark { display: none; }
+    .kv-col, .kv-aurora, .kv-join::before, .kv-live i { animation: none !important; }
     .kv-rot span, .rail-track--posts .pcard, .rail-track--posts .pcard .pcard-poster img, .kv-genre, .kv-cta { transition: none; }
   }
 
@@ -184,7 +192,6 @@
     const cols = Array.from({ length: colCount }, (_, c) => pool.filter((_, i) => i % colCount === c)).filter((c) => c.length);
     const loopCol = (col) => { let base = col.slice(); while (base.length < 6) base = base.concat(col); return base.concat(base); };
     const words = ['theories', 'twists', 'hot takes', 'easter eggs'];
-    const sparks = Array.from({ length: 14 }, (_, i) => ({ x: (i * 37 + 11) % 100, y: (i * 53 + 7) % 100, d: ((i * 0.37) % 4).toFixed(2), s: 2 + (i % 3) }));
   %>
   <div class="shell">
 
@@ -201,7 +208,6 @@
         </div>
       <% } %>
       <div class="kv-shade" aria-hidden="true"></div>
-      <div class="kv-spark" aria-hidden="true"><% sparks.forEach((s) => { %><i style="left:<%= s.x %>%;top:<%= s.y %>%;--dl:<%= s.d %>s;--s:<%= s.s %>px"></i><% }) %></div>
 
       <div class="kv-body">
         <% if (me) { %>
@@ -210,8 +216,8 @@
           <span class="kv-chip kv-chip--plain">Welcome to</span>
         <% } %>
         <h1 class="kv-title" aria-label="KravN">Krav<span>N</span></h1>
-        <p class="kv-tag">Where <span class="kv-rot" id="kv-rot"><% words.forEach((w, i) => { %><span class="<%= i === 0 ? 'on' : '' %>"><%= w %></span><% }) %></span> come alive.</p>
-        <p class="kv-sub">Dig into plot twists, hidden details and fan theories with people who love movies as much as you do.</p>
+        <p class="kv-tag"><span class="kv-tag-pre">Where movie</span> <span class="kv-rot" id="kv-rot" aria-live="off"><% words.forEach((w, i) => { %><span class="<%= i === 0 ? 'on' : '' %>"<%- i === 0 ? '' : ' aria-hidden="true"' %>><%= w %></span><% }) %></span> <span class="kv-tag-post">come alive.</span></p>
+        <p class="kv-sub">Hidden details. Unhinged theories. Great conversations.</p>
         <div class="hero-actions">
           <a class="kv-cta kv-cta--main" href="<%= me ? '/posts/new' : '/register' %>"><%- include('partials/icon', { n: me ? 'plus' : 'user' }) %><span><%= me ? 'Start a discussion' : 'Join KravN' %></span></a>
           <a class="kv-cta kv-cta--glass" href="/discussions"><%- include('partials/icon', { n: 'chat' }) %><span>Browse</span></a>
