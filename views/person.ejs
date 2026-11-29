@@ -5,156 +5,268 @@
   const films = person.films || [];
   const num = (v) => Number(v) || 0;
   const hasRated = films.some((f) => num(f.percent) > 0);
-  const hasBox = films.some((f) => num(f.revenue) > 0);
   const hasYear = films.some((f) => num(f.year) > 0);
   const sorts = [['popular', 'Popular']];
   if (hasRated) sorts.push(['rated', 'Top rated']);
   if (hasYear) sorts.push(['newest', 'Newest'], ['oldest', 'Oldest']);
-  if (hasBox) sorts.push(['box', 'Box office']);
   const insta = person.external && person.external.instagram;
+  // Genre chips: use person.genres from the server; if missing, build them here from each film's genreIds
+  const GN = { 28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy', 80: 'Crime', 99: 'Documentary', 18: 'Drama', 10751: 'Family', 14: 'Fantasy', 36: 'History', 27: 'Horror', 10402: 'Music', 9648: 'Mystery', 10749: 'Romance', 878: 'Science Fiction', 53: 'Thriller', 10752: 'War', 37: 'Western', 10764: 'Reality', 10767: 'Talk', 10762: 'Kids', 10766: 'Soap', 10763: 'News' };
+  let genres = (person.genres || []).filter((g) => g && g.name);
+  if (!genres.length) {
+    const c = new Map();
+    films.forEach((f) => (f.genreIds || []).forEach((id) => c.set(id, (c.get(id) || 0) + 1)));
+    genres = [...c.entries()].filter(([id]) => GN[id]).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([id, count]) => ({ id, name: GN[id], count }));
+  }
+  const nMovies = films.filter((f) => f.type !== 'tv').length;
+  const nShows = films.filter((f) => f.type === 'tv').length;
+  const hasTypes = nMovies > 0 && nShows > 0;
+  const photos = person.photos && person.photos.length > 1 ? person.photos : [];
+  const shareText = person.name + (films.length ? ' · ' + films.length + ' films' : '') + ' on KravN';
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: person.name,
+    description: (person.bio || '').slice(0, 300) || undefined,
+    image: person.photo || undefined,
+    birthDate: person.birthday || undefined,
+    deathDate: person.deathday || undefined,
+    birthPlace: person.birthplace || undefined
+  };
 %>
 
 <style>
-  /* ---------- hero ---------- */
-  .pf-hero {
-    position: relative; isolation: isolate; overflow: hidden;
-    margin-top: calc(var(--nav-h) * -1); padding-top: var(--nav-h);
-    background: var(--bg-2);
-  }
-  .pf-bg { position: absolute; inset: -30px; z-index: 0; background-size: cover; background-position: center 20%; filter: blur(38px) saturate(1.1); opacity: .38; transform: scale(1.1); }
-  .pf-shade {
-    position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background:
-      linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 70%, transparent) 55%, color-mix(in srgb, var(--bg) 30%, transparent) 100%),
-      linear-gradient(0deg, var(--bg) 0%, transparent 45%);
-  }
-  .pf-inner { position: relative; z-index: 2; width: min(1400px, 100% - 96px); margin: 0 auto; }
-  .pf-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 34px; align-items: end; padding: 56px 0 34px; }
+  /* =====================================================================
+     KRAVN PERSON v2: same ecosystem as Home / Curate / Wrapped.
+     Ink, gold and teal. Aurora hero, serif accents, gradient CTAs.
+     ===================================================================== */
+  .pf { --pf-grad: linear-gradient(135deg, var(--accent-2, var(--accent)), var(--accent)); --pf-on: var(--pf-on, #1a1205);
+    --pf-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --pf-line: color-mix(in srgb, var(--text) 12%, transparent); padding-bottom: 28px; }
+  .pf :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  .pf-photo {
-    width: clamp(190px, 19vw, 270px); aspect-ratio: 2/3; object-fit: cover; object-position: center top; display: block;
-    border-radius: 18px; border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 30px 60px -24px rgba(0, 0, 0, .85);
-    cursor: zoom-in; transition: transform .3s ease;
-  }
+  /* ---------- hero ---------- */
+  .pf-hero { position: relative; isolation: isolate; overflow: hidden; background: #0a0c10; color: #fff;
+    margin-top: calc(var(--nav-h) * -1); padding-top: var(--nav-h); }
+  .pf-aurora { position: absolute; z-index: 0; inset: -25%; pointer-events: none; animation: pfDrift 18s ease-in-out infinite alternate;
+    background: radial-gradient(40% 36% at 14% 20%, color-mix(in srgb, var(--accent) 38%, transparent), transparent),
+      radial-gradient(36% 32% at 90% 86%, color-mix(in srgb, var(--accent-2, var(--accent)) 32%, transparent), transparent); }
+  @keyframes pfDrift { from { transform: translate(0, 0) scale(1); } to { transform: translate(-70px, 40px) scale(1.1); } }
+  /* blurred backdrop: small image scaled up = cheap blur on every device */
+  .pf-bg { position: absolute; z-index: 0; inset: -20px; background-size: cover; background-position: center 20%; filter: blur(26px) saturate(1.15); opacity: .34; transform: translateZ(0); }
+  .pf-shade { position: absolute; z-index: 1; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, #0a0c10 0%, rgba(10, 12, 16, .78) 55%, rgba(10, 12, 16, .35) 100%),
+      linear-gradient(0deg, var(--bg) 0%, transparent 40%); }
+  .pf-inner { position: relative; z-index: 2; width: min(1400px, 100% - 96px); margin: 0 auto; }
+  .pf-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 34px; align-items: end; padding: 56px 0 36px; }
+
+  .pf-photo { width: clamp(190px, 19vw, 270px); aspect-ratio: 2 / 3; object-fit: cover; object-position: center top; display: block;
+    border-radius: 20px; border: 1px solid rgba(255, 255, 255, .14); background: #14171c;
+    box-shadow: 0 30px 60px -24px rgba(0, 0, 0, .85), 0 0 0 6px rgba(255, 255, 255, .03);
+    cursor: zoom-in; transition: transform .3s ease; }
   .pf-photo:hover { transform: translateY(-3px); }
-  .pf-photo--none {
-    display: grid; place-items: center; cursor: default; font-size: 72px; font-weight: 700; color: #fff;
-    background: linear-gradient(160deg, hsl(var(--h) 55% 38%), hsl(calc(var(--h) + 40) 55% 22%));
-  }
+  .pf-photo--none { display: grid; place-items: center; cursor: default; font-size: 72px; font-weight: 800; color: #fff;
+    background: linear-gradient(160deg, hsl(var(--h) 55% 38%), hsl(calc(var(--h) + 40) 55% 22%)); }
   .pf-photo--none:hover { transform: none; }
 
   .pf-info { display: grid; gap: 14px; justify-items: start; min-width: 0; }
-  .pf-name {
-    margin: 0; font-size: clamp(32px, 5vw, 60px); font-weight: 700; letter-spacing: -.035em; line-height: 1.05; overflow-wrap: anywhere;
-    background: linear-gradient(180deg, #fff 30%, color-mix(in srgb, var(--text) 62%, transparent));
-    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-  }
+  .pf-eyebrow { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 14px; margin: 0; border-radius: 999px;
+    font: 600 12px/1 var(--font); letter-spacing: .04em; color: rgba(255, 255, 255, .85); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16); }
+  .pf-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--pf-grad); }
+  .pf-name { margin: 0; font-size: clamp(34px, 5.2vw, 64px); font-weight: 800; letter-spacing: -.04em; line-height: 1.02; overflow-wrap: anywhere; color: #fff; }
+  .pf-name::first-letter { background: var(--pf-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 
-  /* fact chips */
   .pf-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
-  .pf-fact {
-    display: inline-flex; align-items: baseline; gap: 8px; max-width: 100%; padding: 8px 14px; border-radius: 12px;
-    background: color-mix(in srgb, var(--text) 5%, transparent); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
-  }
-  .pf-fact dt { margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-2); flex: none; }
-  .pf-fact dd { margin: 0; font-size: 13px; color: color-mix(in srgb, var(--text) 88%, transparent); }
+  .pf-fact { display: inline-flex; align-items: baseline; gap: 8px; max-width: 100%; padding: 8px 14px; border-radius: 12px;
+    background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); }
+  .pf-fact dt { margin: 0; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-2, var(--accent)); flex: none; }
+  .pf-fact dd { margin: 0; font-size: 13px; color: rgba(255, 255, 255, .88); }
 
-  .pf-bio { max-width: 74ch; color: color-mix(in srgb, var(--text) 74%, transparent); font-size: 14.5px; line-height: 1.65; }
+  .pf-bio { max-width: 74ch; color: rgba(255, 255, 255, .74); font: 400 15px/1.7 var(--pf-serif); }
   .pf-bio .review-text { margin: 0 0 6px; }
+  .pf-bio .link-btn { color: var(--accent-2, var(--accent)); }
 
-  /* instagram pill */
-  .pf-insta {
-    display: inline-flex; align-items: center; gap: 10px; height: 42px; padding: 0 20px 0 16px; border-radius: 999px;
-    font: 500 13px/1 var(--font); letter-spacing: .03em; color: #fff; text-decoration: none; white-space: nowrap;
-    border: 1px solid rgba(255, 255, 255, .26); background: transparent;
-    transition: transform .25s ease, background .25s ease, border-color .25s ease;
-  }
-  .pf-insta svg { width: 18px; height: 18px; flex: none; }
-  .pf-insta:hover { transform: translateY(-2px); border-color: transparent; background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }
-  .pf-insta:active { transform: scale(.97); }
+  /* ---------- actions ---------- */
+  .pf-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .pf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 44px; padding: 0 22px; margin: 0; border-radius: 999px; cursor: pointer;
+    font: 700 13px/1 var(--font); letter-spacing: .02em; white-space: nowrap; text-decoration: none; color: #fff; -webkit-tap-highlight-color: transparent;
+    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .24); transition: transform .2s, background .2s, border-color .2s, filter .2s; }
+  .pf-btn svg { width: 17px; height: 17px; flex: none; }
+  .pf-btn:hover { transform: translateY(-2px); background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .4); }
+  .pf-btn:active { transform: scale(.97); }
+  .pf-btn--main { color: var(--pf-on); border-color: transparent; background: var(--pf-grad);
+    box-shadow: 0 18px 44px -16px color-mix(in srgb, var(--accent) 80%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .25); }
+  .pf-btn--main:hover { background: var(--pf-grad); filter: brightness(1.07); border-color: transparent; }
+  .pf-btn--insta:hover { border-color: transparent; background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }
 
   /* ---------- sections ---------- */
-  .pf-h { display: flex; align-items: center; gap: 10px; margin: 0; font-size: clamp(17px, 2vw, 21px); font-weight: 700; letter-spacing: -.015em; }
-  .pf-h i { width: 3px; height: 1em; border-radius: 3px; background: linear-gradient(180deg, var(--accent-2), var(--accent)); flex: none; }
-  .pf-h .count { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; color: color-mix(in srgb, var(--text) 75%, transparent); background: color-mix(in srgb, var(--text) 8%, transparent); }
-
+  .pf-h { display: flex; align-items: center; gap: 10px; margin: 0; font-size: clamp(17px, 2vw, 21px); font-weight: 800; letter-spacing: -.02em; }
+  .pf-h i { width: 3px; height: 1em; border-radius: 3px; background: var(--pf-grad); flex: none; }
+  .pf-h .count { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: color-mix(in srgb, var(--text) 78%, transparent);
+    background: color-mix(in srgb, var(--text) 8%, transparent); border: 1px solid var(--pf-line); }
   .pf-sec { margin-top: 26px; }
   .pf-sechead { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .pf-photos { content-visibility: auto; contain-intrinsic-size: auto 280px; }
+  .pf-photos .photo, .pf-photos .photo img { border-radius: 14px; overflow: hidden; }
 
-  .pf-photos .photo { border-radius: 12px; overflow: hidden; }
-  .pf-photos .photo img { border-radius: 12px; }
+  /* ---------- toolbar: Show (segmented) + Sort and Genre as dropdown buttons ---------- */
+  .pf-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin: 0 0 18px; }
+  .pf-sort { display: flex; align-items: center; gap: 4px; padding: 4px; width: fit-content; max-width: 100%;
+    border-radius: 999px; background: color-mix(in srgb, var(--text) 5%, transparent); border: 1px solid var(--pf-line); }
+  .pf-sort button { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 15px; border: 0; border-radius: 999px; cursor: pointer; background: transparent;
+    font: 600 13px/1 var(--font); white-space: nowrap; color: color-mix(in srgb, var(--text) 72%, transparent); transition: background .2s, color .2s; }
+  .pf-sort button:hover { color: var(--text); }
+  .pf-sort button.on { color: var(--pf-on); background: var(--pf-grad); box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--accent) 90%, transparent); }
+  .pf-sort small, .pf-opt small { margin-left: 7px; padding: 3px 7px; border-radius: 999px; font: 700 10.5px/1 var(--font); font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, currentColor 14%, transparent); }
 
-  /* sort control */
-  .pf-sort {
-    display: flex; align-items: center; gap: 4px; padding: 4px; width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none;
-    border-radius: 999px; background: color-mix(in srgb, var(--text) 5%, transparent); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
-  }
-  .pf-sort::-webkit-scrollbar { display: none; }
-  .pf-sort button {
-    flex: none; height: 30px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer; background: transparent;
-    font: 500 12.5px/1 var(--font); white-space: nowrap; color: color-mix(in srgb, var(--text) 72%, transparent); transition: background .2s, color .2s;
-  }
-  .pf-sort button:hover { color: #fff; }
-  .pf-sort button.on { color: #fff; background: var(--accent); box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--accent) 90%, transparent); }
+  .pf-dds { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; }
+  .pf-dd { position: relative; }
+  .pf-dd.open { z-index: 1001; }
+  .pf-dd-btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px 0 16px; margin: 0; border-radius: 999px; cursor: pointer; max-width: 100%;
+    font: 600 13px/1 var(--font); color: var(--text); background: color-mix(in srgb, var(--text) 5%, transparent); border: 1px solid var(--pf-line);
+    transition: background .2s, border-color .2s; }
+  .pf-dd-btn:hover, .pf-dd.open .pf-dd-btn { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--text) 8%, transparent); }
+  .pf-dd-k { font: 700 10.5px/1 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--accent-2, var(--accent)); flex: none; }
+  .pf-dd-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pf-dd-btn svg { width: 16px; height: 16px; flex: none; opacity: .7; transition: transform .2s; }
+  .pf-dd.open .pf-dd-btn svg { transform: rotate(180deg); }
+  .pf-dd.set .pf-dd-btn { border-color: color-mix(in srgb, var(--accent) 70%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
+  .pf-dd-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 1001; min-width: 210px; max-height: min(62vh, 440px); overflow-y: auto; overscroll-behavior: contain; padding: 8px; border-radius: 16px;
+    background: var(--surface-2, var(--surface, #14171c)); border: 1px solid var(--pf-line); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .75); }
+  .pf-dd-menu[hidden] { display: none; }
+  .pf-dd--r .pf-dd-menu { left: auto; right: 0; }
+  .pf-dd-menu--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: min(440px, calc(100vw - 48px)); }
+  .pf-sheet-h { display: none; }
+  .pf-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 40px; padding: 0 12px; margin: 0; border: 0; border-radius: 10px; cursor: pointer; text-align: left;
+    background: transparent; font: 600 13px/1 var(--font); color: color-mix(in srgb, var(--text) 86%, transparent); transition: background .15s, color .15s; }
+  .pf-opt .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pf-opt:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+  .pf-opt.on { color: var(--pf-on); background: var(--pf-grad); }
+  .pf-opt:disabled { opacity: .35; cursor: default; background: transparent; }
+  .pf-opt--all { grid-column: 1 / -1; }
+
+  .pf-dd-back { position: fixed; inset: 0; z-index: 1000; background: transparent; }
+  .pf-dd-back[hidden] { display: none; }
+
+  .pf-meta { display: flex; align-items: center; gap: 12px; margin-left: auto; font-size: 12.5px; color: color-mix(in srgb, var(--text) 62%, transparent); }
+  .pf-meta[hidden] { display: none; }
+  .pf-clear { height: 32px; padding: 0 14px; border-radius: 999px; cursor: pointer; background: transparent; border: 1px solid var(--pf-line);
+    font: 600 12px/1 var(--font); color: var(--text); transition: background .2s, border-color .2s; }
+  .pf-clear:hover { background: color-mix(in srgb, var(--text) 8%, transparent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+
+  .pf-empty { margin: 8px 0 28px; padding: 28px 16px; text-align: center; border-radius: 16px; border: 1px dashed var(--pf-line); color: color-mix(in srgb, var(--text) 62%, transparent); }
 
   /* films grid */
-  .pf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 18px 14px; align-items: start; padding-bottom: 28px; }
+  .pf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 20px 14px; align-items: start; padding-bottom: 28px; }
   .pf-grid > * { min-width: 0; transition: transform .25s ease; }
+  .pf-grid > [hidden] { display: none; }
   .pf-grid > *:hover { transform: translateY(-4px); }
   .pf-grid img { border-radius: 12px; }
 
-  @media (min-width: 900px) { .pf-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 22px 16px; } }
+  /* toast */
+  .pf-toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 999; transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    padding: 12px 20px; border-radius: 999px; font: 600 13px/1 var(--font); color: var(--pf-on); background: var(--pf-grad);
+    box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .7); transition: opacity .25s, transform .25s; }
+  .pf-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- responsive ---------- */
+  @media (min-width: 900px) { .pf-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 24px 16px; } }
   @media (min-width: 1600px) { .pf-inner { width: min(1560px, 100% - 144px); } }
   @media (max-width: 1099px) { .pf-inner { width: calc(100% - 48px); } }
-
-  /* ---------- phone ---------- */
+  @media (min-width: 641px) and (max-width: 899px) {
+    .pf-head { gap: 24px; padding: 40px 0 28px; }
+    .pf-photo { width: 180px; }
+  }
   @media (max-width: 640px) {
     .pf-inner { width: calc(100% - 32px); }
-    .pf-head { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 18px; padding: 28px 0 22px; }
-    .pf-photo { width: 52vw; max-width: 210px; border-radius: 16px; }
+    .pf-head { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 18px; padding: 26px 0 22px; }
+    .pf-photo { width: 52vw; max-width: 210px; border-radius: 18px; }
     .pf-info { justify-items: center; gap: 12px; }
     .pf-facts { justify-content: center; }
     .pf-fact { flex-direction: column; align-items: center; gap: 3px; padding: 8px 12px; text-align: center; }
-    .pf-bio { text-align: left; font-size: 14px; }
-    .pf-sort { width: 100%; justify-content: space-between; }
-    .pf-sort button { flex: 1 1 auto; padding: 0 10px; }
+    .pf-bio { text-align: left; font-size: 14.5px; }
+    .pf-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pf-btn { width: 100%; padding: 0 12px; }
+    .pf-actions > :only-child { grid-column: 1 / -1; }
+    .pf-sec { margin-top: 20px; }
+    .pf-bar { gap: 10px; margin-bottom: 14px; }
+    .pf-sort { width: 100%; }
+    .pf-sort button { flex: 1 1 0; height: 38px; padding: 0 6px; font-size: 12.5px; }
+    .pf-sort small { margin-left: 5px; padding: 3px 6px; }
+    .pf-dds { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .pf-dds > .pf-dd:only-child { grid-column: 1 / -1; }
+    .pf-dd { position: static; }
+    .pf-dd-btn { width: 100%; height: 44px; justify-content: space-between; }
+    .pf-dd-v { flex: 1; text-align: left; }
+    /* menus become a bottom sheet on phones */
+    .pf-dd-back { background: rgba(0, 0, 0, .55); }
+    .pf-dd-menu, .pf-dd-menu--grid { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 72vh; min-width: 0; z-index: 1001;
+      border-radius: 22px 22px 0 0; padding: 6px 12px calc(14px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, .8); }
+    .pf-dd-menu--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .pf-dd-menu:not(.pf-dd-menu--grid) { display: grid; gap: 4px; }
+    .pf-dd-menu[hidden] { display: none; }
+    .pf-sheet-h { display: block; grid-column: 1 / -1; padding: 12px 4px 8px; font: 800 15px/1 var(--font); letter-spacing: -.01em; }
+    .pf-opt { height: 46px; font-size: 14px; }
+    .pf-meta { width: 100%; justify-content: space-between; }
+    body.pf-lock { overflow: hidden; }
+    .pf-aurora { animation: none; }
+    .pf-inner, .shell { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+    .pf-btn { height: 46px; }
     .pf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
     .pf-grid img { border-radius: 10px; }
+    .pf-bg { filter: blur(18px) saturate(1.1); }
   }
-  @media (hover: none) { .pf-grid > *:hover, .pf-photo:hover { transform: none; } }
+  @media (hover: none) { .pf-grid > *:hover, .pf-photo:hover, .pf-btn:hover { transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .pf-aurora { animation: none; }
+    .pf-photo, .pf-grid > *, .pf-btn, .pf-toast, .pf-dd-btn, .pf-dd-btn svg, .pf-opt, .pf-sort button { transition: none; }
+  }
 </style>
 
-<main class="page page--flush">
+<script type="application/ld+json"><%- JSON.stringify(ld).replace(/</g, '\\u003c') %></script>
+
+<main class="page page--flush pf">
 
   <!-- ============ HERO ============ -->
   <section class="pf-hero">
+    <div class="pf-aurora" aria-hidden="true"></div>
     <% if (person.photo) { %><div class="pf-bg" style="background-image:url('<%= person.photo %>')" aria-hidden="true"></div><% } %>
     <div class="pf-shade" aria-hidden="true"></div>
 
     <div class="pf-inner">
       <header class="pf-head">
-        <% if (person.photo) { %><img class="pf-photo" src="<%= person.photo %>" alt="<%= person.name %>" data-lightbox="<%= person.photo %>"><% } else { %><span class="pf-photo pf-photo--none" style="--h:<%= hue(person.name) %>"><%= person.name.charAt(0) %></span><% } %>
+        <% if (person.photo) { %><img class="pf-photo" src="<%= person.photo %>" alt="<%= person.name %>" width="270" height="405" fetchpriority="high" decoding="async" data-lightbox="<%= person.photo %>"><% } else { %><span class="pf-photo pf-photo--none" style="--h:<%= hue(person.name) %>"><%= person.name.charAt(0) %></span><% } %>
 
         <div class="pf-info">
-          <span class="eyebrow"><span class="dot"></span> <%= person.department || 'Person' %></span>
+          <span class="pf-eyebrow"><i></i><%= person.department || 'Person' %></span>
           <h1 class="pf-name"><%= person.name %></h1>
 
-          <dl class="pf-facts">
-            <% if (person.birthday) { %><div class="pf-fact"><dt>Born</dt><dd><%= longDate(person.birthday) %><%= person.birthplace ? ' · ' + person.birthplace : '' %></dd></div><% } %>
-            <% if (person.deathday) { %><div class="pf-fact"><dt>Died</dt><dd><%= longDate(person.deathday) %></dd></div><% } %>
-            <% if (person.alsoKnownAs && person.alsoKnownAs.length) { %><div class="pf-fact"><dt>Also known as</dt><dd><%= person.alsoKnownAs.slice(0, 3).join(' · ') %></dd></div><% } %>
-          </dl>
+          <% if (person.birthday || person.deathday || (person.alsoKnownAs && person.alsoKnownAs.length)) { %>
+            <dl class="pf-facts">
+              <% if (person.birthday) { %><div class="pf-fact"><dt>Born</dt><dd><%= longDate(person.birthday) %><%= person.birthplace ? ' · ' + person.birthplace : '' %></dd></div><% } %>
+              <% if (person.deathday) { %><div class="pf-fact"><dt>Died</dt><dd><%= longDate(person.deathday) %></dd></div><% } %>
+              <% if (person.alsoKnownAs && person.alsoKnownAs.length) { %><div class="pf-fact"><dt>Also known as</dt><dd><%= person.alsoKnownAs.slice(0, 3).join(' · ') %></dd></div><% } %>
+            </dl>
+          <% } %>
 
           <% if (person.bio) { %>
             <div data-collapse class="bio pf-bio"><p class="review-text"><%= person.bio %></p><button type="button" class="link-btn" data-collapse-btn>Read more</button></div>
           <% } %>
 
-          <% if (insta) { %>
-            <a class="pf-insta" href="<%= insta %>" target="_blank" rel="noopener noreferrer" aria-label="<%= person.name %> on Instagram">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>
-              Instagram
-            </a>
-          <% } %>
+          <div class="pf-actions">
+            <button type="button" class="pf-btn pf-btn--main" id="pf-share" data-title="<%= person.name %>" data-text="<%= shareText %>" aria-label="Share <%= person.name %>">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
+              <span>Share</span>
+            </button>
+            <% if (insta) { %>
+              <a class="pf-btn pf-btn--insta" href="<%= insta %>" target="_blank" rel="noopener noreferrer" aria-label="<%= person.name %> on Instagram">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>
+                <span>Instagram</span>
+              </a>
+            <% } %>
+          </div>
         </div>
       </header>
     </div>
@@ -163,12 +275,12 @@
   <div class="shell">
 
     <!-- ============ PHOTOS ============ -->
-    <% if (person.photos && person.photos.length > 1) { %>
+    <% if (photos.length) { %>
       <section class="pf-sec pf-photos" data-rail>
-        <div class="pf-sechead"><h2 class="pf-h"><i></i>Photos</h2></div>
+        <div class="pf-sechead"><h2 class="pf-h"><i></i>Photos <span class="count"><%= photos.length %></span></h2></div>
         <div class="rail-wrap">
           <button type="button" class="rail-btn prev" data-rail-btn="-1" aria-label="Scroll left"><%- include('partials/icon', { n: 'prev' }) %></button>
-          <div class="rail-track"><% person.photos.forEach((p) => { %><button type="button" class="photo photo--tall" data-lightbox="<%= p.full %>"><img src="<%= p.thumb %>" alt="<%= person.name %>" loading="lazy"></button><% }) %></div>
+          <div class="rail-track"><% photos.forEach((p) => { %><button type="button" class="photo photo--tall" data-lightbox="<%= p.full %>"><img src="<%= p.thumb %>" alt="<%= person.name %>" loading="lazy" decoding="async"></button><% }) %></div>
           <button type="button" class="rail-btn next" data-rail-btn="1" aria-label="Scroll right"><%- include('partials/icon', { n: 'next' }) %></button>
         </div>
       </section>
@@ -177,44 +289,244 @@
     <!-- ============ FILMS ============ -->
     <section class="pf-sec">
       <div class="pf-sechead">
-        <h2 class="pf-h"><i></i>Films <span class="count"><%= films.length %></span></h2>
-        <% if (films.length > 1 && sorts.length > 1) { %>
-          <div class="pf-sort" role="group" aria-label="Sort films">
-            <% sorts.forEach(([key, label], i) => { %><button type="button" class="<%= i === 0 ? 'on' : '' %>" data-sort="<%= key %>"><%= label %></button><% }) %>
-          </div>
-        <% } %>
+        <h2 class="pf-h"><i></i>Films <span class="count" id="pf-count"><%= films.length %></span></h2>
       </div>
+
+      <% if (films.length > 1 && (hasTypes || sorts.length > 1 || genres.length > 1)) { %>
+        <div class="pf-bar" role="region" aria-label="Filter and sort films">
+          <% if (hasTypes) { %>
+            <div class="pf-sort" id="pf-types" role="group" aria-label="Movies or series">
+              <button type="button" class="on" data-type="" aria-pressed="true">All<small><%= films.length %></small></button>
+              <button type="button" data-type="movie" aria-pressed="false">Movies<small><%= nMovies %></small></button>
+              <button type="button" data-type="tv" aria-pressed="false">Series<small><%= nShows %></small></button>
+            </div>
+          <% } %>
+
+          <% if (sorts.length > 1 || genres.length > 1) { %>
+            <div class="pf-dds">
+              <% if (sorts.length > 1) { %>
+                <div class="pf-dd" id="pf-sortbar">
+                  <button type="button" class="pf-dd-btn" aria-haspopup="true" aria-expanded="false"><span class="pf-dd-k">Sort</span><span class="pf-dd-v"><%= sorts[0][1] %></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                  <div class="pf-dd-menu" role="menu" hidden>
+                    <div class="pf-sheet-h">Sort by</div>
+                    <% sorts.forEach(([key, label], i) => { %><button type="button" role="menuitemradio" aria-checked="<%= i === 0 ? 'true' : 'false' %>" class="pf-opt<%= i === 0 ? ' on' : '' %>" data-sort="<%= key %>"><span class="t"><%= label %></span></button><% }) %>
+                  </div>
+                </div>
+              <% } %>
+              <% if (genres.length > 1) { %>
+                <div class="pf-dd pf-dd--r" id="pf-genres">
+                  <button type="button" class="pf-dd-btn" aria-haspopup="true" aria-expanded="false"><span class="pf-dd-k">Genre</span><span class="pf-dd-v">All</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                  <div class="pf-dd-menu pf-dd-menu--grid" role="menu" hidden>
+                    <div class="pf-sheet-h">Genre</div>
+                    <button type="button" role="menuitemradio" aria-checked="true" class="pf-opt pf-opt--all on" data-genre=""><span class="t">All genres</span><small><%= films.length %></small></button>
+                    <% genres.forEach((g) => { %><button type="button" role="menuitemradio" aria-checked="false" class="pf-opt" data-genre="<%= g.id %>"><span class="t"><%= g.name %></span><small><%= g.count %></small></button><% }) %>
+                  </div>
+                </div>
+              <% } %>
+            </div>
+          <% } %>
+
+          <div class="pf-meta" id="pf-meta" hidden>
+            <span id="pf-status" aria-live="polite"></span>
+            <button type="button" class="pf-clear" id="pf-clear">Reset</button>
+          </div>
+        </div>
+        <div class="pf-dd-back" id="pf-back" hidden></div>
+      <% } %>
 
       <% if (films.length) { %>
         <div class="pf-grid" id="pf-films">
           <% films.forEach((f, i) => { %>
-            <div data-i="<%= i %>" data-rated="<%= num(f.percent) %>" data-year="<%= num(f.year) %>" data-box="<%= num(f.revenue) %>"><%- include('partials/movieCard', { m: f, sub: f.role }) %></div>
+            <div data-i="<%= i %>" data-rated="<%= num(f.percent) %>" data-year="<%= num(f.year) %>" data-genres="<%= ',' + (f.genreIds || []).join(',') + ',' %>" data-type="<%= f.type === 'tv' ? 'tv' : 'movie' %>"><%- include('partials/movieCard', { m: f, sub: f.role }) %></div>
           <% }) %>
         </div>
+        <p class="pf-empty" id="pf-empty" hidden>No titles match these filters.</p>
       <% } else { %><p class="muted">No films listed.</p><% } %>
     </section>
   </div>
 </main>
 
+<div class="pf-toast" id="pf-toast" role="status" aria-live="polite"></div>
+
 <script>
+  /* Theme helper (looks only): readable text colour (--pf-on) on buttons filled with the theme accent. */
   (function () {
-    var grid = document.getElementById('pf-films'), bar = document.querySelector('.pf-sort');
-    if (!grid || !bar) return;
+    var root = document.documentElement;
+    function rgbOf(v) {
+      var p = document.createElement('i'); p.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;background:' + v;
+      document.body.appendChild(p); var s = getComputedStyle(p).backgroundColor; p.remove();
+      var n = s.match(/[\d.]+/g); if (!n || n.length < 3) return null;
+      var k = s.indexOf('color(') === 0 ? 255 : 1; return [n[0] * k, n[1] * k, n[2] * k];
+    }
+    function lum(c) { return [c[0], c[1], c[2]].map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce(function (a, v, i) { return a + v * [.2126, .7152, .0722][i]; }, 0); }
+    function apply() {
+      var a = rgbOf('var(--accent, #f5b544)'), b = rgbOf('var(--accent-2, var(--accent, #f97316))');
+      if (!a) return; var l = b ? (lum(a) + lum(b)) / 2 : lum(a);
+      root.style.setProperty('--pf-on', l > .38 ? '#1a1205' : '#fff');
+    }
+    apply();
+    try { new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] }); } catch (e) {}
+  })();
+</script>
+
+<script>
+  /* Show / Sort / Genre. Items are read once; each change reorders through one fragment (one reflow).
+     Counts update live to reflect the other active filters. Sort and Genre are dropdowns (bottom sheet on phones). */
+  (function () {
+    var grid = document.getElementById('pf-films');
+    if (!grid) return;
+    var sortDd = document.getElementById('pf-sortbar'), types = document.getElementById('pf-types'), genreDd = document.getElementById('pf-genres'),
+        countEl = document.getElementById('pf-count'), empty = document.getElementById('pf-empty'), meta = document.getElementById('pf-meta'),
+        status = document.getElementById('pf-status'), clear = document.getElementById('pf-clear'), back = document.getElementById('pf-back');
+    var items = Array.prototype.map.call(grid.children, function (el) {
+      return { el: el, i: +el.dataset.i, rated: +el.dataset.rated, year: +el.dataset.year, g: el.dataset.genres || '', t: el.dataset.type || '' };
+    });
+    var total = items.length;
     var keys = {
       popular: function (a, b) { return a.i - b.i; },
       rated:   function (a, b) { return b.rated - a.rated || a.i - b.i; },
       newest:  function (a, b) { return b.year - a.year || a.i - b.i; },
-      oldest:  function (a, b) { return (a.year || 9999) - (b.year || 9999) || a.i - b.i; },
-      box:     function (a, b) { return b.box - a.box || a.i - b.i; }
+      oldest:  function (a, b) { return (a.year || 9999) - (b.year || 9999) || a.i - b.i; }
     };
-    bar.addEventListener('click', function (e) {
-      var btn = e.target.closest('button[data-sort]');
-      if (!btn) return;
-      bar.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === btn); });
-      var items = Array.prototype.map.call(grid.children, function (el) {
-        return { el: el, i: +el.dataset.i, rated: +el.dataset.rated, year: +el.dataset.year, box: +el.dataset.box };
+    var sort = 'popular', genre = '', type = '';
+    var OPT = '[data-sort],[data-genre],[data-type]';
+
+    function match(o, g, t) { return (!g || o.g.indexOf(',' + g + ',') > -1) && (!t || o.t === t); }
+    function count(g, t) { var n = 0; for (var k = 0; k < items.length; k++) if (match(items[k], g, t)) n++; return n; }
+    function setN(btn, n) { var sm = btn.querySelector('small'); if (sm) sm.textContent = n; }
+    function labelOf(btn) { var t = btn.querySelector('.t'); return t ? t.textContent : btn.textContent; }
+
+    /* ----- dropdown open / close ----- */
+    var dds = [sortDd, genreDd].filter(Boolean);
+    function closeAll() {
+      dds.forEach(function (dd) {
+        dd.classList.remove('open');
+        dd.querySelector('.pf-dd-menu').hidden = true;
+        dd.querySelector('.pf-dd-btn').setAttribute('aria-expanded', 'false');
       });
-      items.sort(keys[btn.dataset.sort]).forEach(function (o) { grid.appendChild(o.el); });
+      if (back) back.hidden = true;
+      document.body.classList.remove('pf-lock');
+    }
+    function toggle(dd) {
+      var was = dd.classList.contains('open');
+      closeAll();
+      if (was) return;
+      dd.classList.add('open');
+      dd.querySelector('.pf-dd-menu').hidden = false;
+      dd.querySelector('.pf-dd-btn').setAttribute('aria-expanded', 'true');
+      if (back) back.hidden = false;
+      document.body.classList.add('pf-lock');
+    }
+    dds.forEach(function (dd) {
+      dd.querySelector('.pf-dd-btn').addEventListener('click', function () { toggle(dd); });
+    });
+    if (back) back.addEventListener('click', closeAll);
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = dds.filter(function (d) { return d.classList.contains('open'); })[0];
+      closeAll();
+      if (open) open.querySelector('.pf-dd-btn').focus();
+    });
+
+    /* ----- state -> UI ----- */
+    function mark(group, btn) {
+      group.querySelectorAll(OPT).forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('on', on);
+        b.setAttribute(b.getAttribute('role') ? 'aria-checked' : 'aria-pressed', on);
+      });
+    }
+    function showValue(dd, btn, isSet) {
+      dd.querySelector('.pf-dd-v').textContent = labelOf(btn).replace('All genres', 'All');
+      dd.classList.toggle('set', isSet);
+    }
+
+    function render() {
+      var frag = document.createDocumentFragment(), shown = 0;
+      items.slice().sort(keys[sort]).forEach(function (o) {
+        var ok = match(o, genre, type);
+        o.el.hidden = !ok;
+        if (ok) shown++;
+        frag.appendChild(o.el);
+      });
+      grid.appendChild(frag);
+
+      if (types) types.querySelectorAll('button').forEach(function (b) { setN(b, count(genre, b.dataset.type)); });
+      if (genreDd) genreDd.querySelectorAll('[data-genre]').forEach(function (b) {
+        var n = count(b.dataset.genre, type);
+        setN(b, n);
+        b.disabled = n === 0 && !b.classList.contains('on');
+      });
+
+      var filtered = !!(genre || type);
+      if (countEl) countEl.textContent = shown;
+      if (empty) empty.hidden = shown > 0;
+      if (status) status.textContent = filtered ? 'Showing ' + shown + ' of ' + total : '';
+      if (meta) meta.hidden = !(filtered || sort !== 'popular');
+    }
+
+    /* ----- clicks ----- */
+    if (types) types.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-type]');
+      if (!btn || btn.classList.contains('on')) return;
+      mark(types, btn); type = btn.dataset.type; render();
+    });
+    if (sortDd) sortDd.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-sort]');
+      if (!btn) return;
+      mark(sortDd, btn); sort = btn.dataset.sort;
+      showValue(sortDd, btn, sort !== 'popular');
+      closeAll(); render();
+    });
+    if (genreDd) genreDd.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-genre]');
+      if (!btn || btn.disabled) return;
+      mark(genreDd, btn); genre = btn.dataset.genre;
+      showValue(genreDd, btn, !!genre);
+      closeAll(); render();
+    });
+    if (clear) clear.addEventListener('click', function () {
+      sort = 'popular'; genre = ''; type = '';
+      if (types) mark(types, types.querySelector('button'));
+      if (sortDd) { var s0 = sortDd.querySelector('[data-sort]'); mark(sortDd, s0); showValue(sortDd, s0, false); }
+      if (genreDd) { var g0 = genreDd.querySelector('[data-genre]'); mark(genreDd, g0); showValue(genreDd, g0, false); }
+      render();
+    });
+  })();
+</script>
+
+<script>
+  /* Share: native share sheet on phones, copy-link fallback on laptops. */
+  (function () {
+    var btn = document.getElementById('pf-share'), toast = document.getElementById('pf-toast'), t = null;
+    if (!btn) return;
+    function say(msg) {
+      toast.textContent = msg; toast.classList.add('show');
+      clearTimeout(t); t = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+    }
+    function copy(url) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(url);
+      }
+      return new Promise(function (ok, fail) {
+        var ta = document.createElement('textarea');
+        ta.value = url; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:-999px;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy') ? ok() : fail(); } catch (e) { fail(e); }
+        ta.remove();
+      });
+    }
+    btn.addEventListener('click', function () {
+      var url = location.origin + location.pathname;
+      var data = { title: btn.dataset.title, text: btn.dataset.text, url: url };
+      if (navigator.share) {
+        navigator.share(data).catch(function (e) {
+          if (e && e.name === 'AbortError') return;
+          copy(url).then(function () { say('Link copied'); }, function () { say('Could not share'); });
+        });
+        return;
+      }
+      copy(url).then(function () { say('Link copied'); }, function () { say('Could not copy link'); });
     });
   })();
 </script>

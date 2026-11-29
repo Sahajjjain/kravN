@@ -486,8 +486,31 @@ async function getCollection(id) {
   if (!d || !Array.isArray(d.parts)) return null;
   return { id: d.id, name: d.name, overview: d.overview || '', parts: toList({ results: d.parts }, { type: 'movie' }).results.sort((a, b) => (a.date || '').localeCompare(b.date || '')) };
 }
-
 /* --------------------------------- people --------------------------------- */
+
+const BOX_LOOKUPS = 40; // movies per profile that get a revenue lookup (most popular first)
+
+// TMDB's credits have no revenue, so fetch it per movie. Cached, parallel, never throws.
+async function addRevenue(films) {
+  const movies = films.filter((f) => f.type === 'movie').slice(0, BOX_LOOKUPS);
+  await Promise.all(movies.map(async (f) => {
+    const d = await api(`/movie/${f.id}`, {}, TTL_LONG);
+    f.revenue = (d && d.revenue) || 0;
+  }));
+}
+
+// Genres this person's films belong to, most frequent first
+async function genreSummary(films) {
+  const list = await genres();
+  const nameOf = new Map(list.map((g) => [g.id, g.name]));
+  const counts = new Map();
+  for (const f of films) for (const id of f.genreIds || []) counts.set(id, (counts.get(id) || 0) + 1);
+  return [...counts.entries()]
+    .filter(([id]) => nameOf.has(id))
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 14)
+    .map(([id, count]) => ({ id, name: nameOf.get(id), count }));
+}
 
 async function getPerson(id) {
   if (!/^\d+$/.test(String(id))) return null;
@@ -504,6 +527,10 @@ async function getPerson(id) {
   };
   for (const c of credits.cast || []) add(c, c.character || '');
   for (const c of credits.crew || []) add(c, c.job || '');
+
+  const films = [...byKey.values()].sort((a, b) => b.popularity - a.popularity);
+  const [, genreList] = await Promise.all([addRevenue(films), genreSummary(films)]);
+
   const ext = d.external_ids || {};
   return {
     id: d.id,
@@ -516,7 +543,8 @@ async function getPerson(id) {
     alsoKnownAs: (d.also_known_as || []).slice(0, 5),
     photo: img(d.profile_path, 'w500'),
     photos: ((d.images && d.images.profiles) || []).slice(0, 12).map((p) => ({ thumb: img(p.file_path, 'w185'), full: img(p.file_path, 'h632') })),
-    films: [...byKey.values()].sort((a, b) => b.popularity - a.popularity),
+    films,
+    genres: genreList,
     external: {
       imdb: ext.imdb_id ? `https://www.imdb.com/name/${ext.imdb_id}/` : null,
       instagram: ext.instagram_id ? `https://www.instagram.com/${ext.instagram_id}` : null,
