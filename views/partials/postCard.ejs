@@ -1,5 +1,7 @@
 <%#
-  One discussion. locals: post, optional compact (rail tile), showMovie (default true: poster + movie name).
+  One discussion card. locals: post, optional compact (rail tile), showMovie (default true: poster + movie name).
+  Design: full (uncropped) 2:3 poster floating on a soft, blurred glow made from its own colors.
+  Shows only: poster, movie name, post title, username, like / comment / share, watchlist.
   data-* attributes feed the client-side sorting, filtering and the Kravn Cards deck.
 %>
 <%
@@ -8,10 +10,10 @@
   const compact = !!locals.compact;
   const genres = genreList(post);
   const threadUrl = '/posts/' + post.id;
+  const createdMs = new Date(post.created_at).getTime();
+  const isNew = Date.now() - createdMs < 24 * 60 * 60 * 1000;
 
-  // Watchlist bookmark: on tiles it sits on the poster (top-right), so the footer stays clean.
-  // /js/watchlist.js wires it up (same markup it would create itself) and keeps it in sync.
-  const wlOnPoster = showMovie && compact;
+  const wlOnPoster = showMovie;
   const wl = (() => {
     const m = /^\/(movie|tv)\/(\d+)(?:[/?#]|$)/.exec(movieLink(post) || '');
     if (m) return { type: m[1], id: m[2], imdb: '', title: post.movie_name || '', year: '' };
@@ -21,32 +23,41 @@
     };
   })();
 %>
-<article class="pcard<%= compact ? ' pcard--tile' : '' %><%= showMovie ? '' : ' pcard--bare' %>" id="d-<%= post.id %>"
-  data-post="<%= json(d) %>" data-created="<%= new Date(post.created_at).getTime() %>" data-rating="<%= d.rating || 0 %>"
+<%
+  const _shared = locals._locals;
+  const needStyle = !_shared || !_shared.__pcStyle;
+  if (_shared) _shared.__pcStyle = true;
+%>
+<article class="pcard pc<%= compact ? ' pcard--tile' : '' %><%= showMovie ? '' : ' pcard--bare' %>" id="d-<%= post.id %>"
+  data-post="<%= json(d) %>" data-created="<%= createdMs %>" data-rating="<%= d.rating || 0 %>"
   data-likes="<%= d.likes %>" data-genre="<%= genres.join('|') %>">
+
+  <% if (showMovie && d.posterUrl) { %>
+    <img class="pc-ambient" src="<%= d.posterUrl %>" alt="" aria-hidden="true" loading="lazy" decoding="async">
+  <% } %>
+  <span class="pc-sheen" aria-hidden="true"></span>
+
   <% if (showMovie) { %>
     <a class="pcard-poster" href="<%= threadUrl %>" tabindex="-1" aria-hidden="true">
       <% if (d.posterUrl) { %><img src="<%= d.posterUrl %>" alt="" loading="lazy" decoding="async"><% } else { %><span class="pcard-poster-fallback"><%- include('icon', { n: 'film' }) %></span><% } %>
-      <% if (d.rating) { %><span class="pcard-badge" style="display:none"><%- include('icon', { n: 'star' }) %><%= d.rating %></span><% } %>
+      <% if (isNew) { %><span class="pc-new">New</span><% } %>
     </a>
   <% } %>
+
   <% if (wlOnPoster) { %>
     <button type="button" class="wl-btn wl-btn--poster" data-watch aria-pressed="false" aria-label="Save to watchlist" title="Save to watchlist"<% if (wl.type) { %> data-type="<%= wl.type %>" data-id="<%= wl.id %>"<% } %><% if (wl.imdb) { %> data-imdb="<%= wl.imdb %>"<% } %> data-title="<%= wl.title %>"<% if (wl.year) { %> data-year="<%= wl.year %>"<% } %>><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1z"/></svg></button>
   <% } %>
+
   <div class="pcard-body">
-    <div class="pcard-eyebrow">
-      <% if (showMovie) { %><a href="<%= movieLink(post) %>" class="pcard-movie"><%= post.movie_name %></a><% } %>
-      <% if (d.rating && !compact) { %><span class="rate"><%- include('icon', { n: 'star' }) %><%= d.rating %></span><% } %>
-      <% if (!compact && genres[0]) { %><span class="muted"><%= genres.slice(0, 2).join(' · ') %></span><% } %>
-    </div>
+    <% if (showMovie) { %>
+      <a href="<%= movieLink(post) %>" class="pcard-movie"><%= post.movie_name %></a>
+    <% } %>
     <h3 class="pcard-title"><a class="stretch" href="<%= threadUrl %>"><%= post.title %></a></h3>
-    <p class="pcard-text"><%= post.content %></p>
     <div class="pcard-foot">
       <a class="pcard-author" href="/users/<%= encodeURIComponent(post.username) %>">
         <span class="avatar avatar--sm" style="--h:<%= hue(post.username) %>"><%= post.username.charAt(0).toUpperCase() %></span>
         <span><%= post.username %></span>
       </a>
-      <time class="muted" datetime="<%= new Date(post.created_at).toISOString() %>" title="<%= fmtDate(post.created_at, true) %>"><%= timeAgo(post.created_at) %></time>
       <span class="pcard-actions">
         <button type="button" class="act like<%= d.liked ? ' on' : '' %>" data-like="<%= post.id %>" aria-pressed="<%= d.liked %>" aria-label="Like this discussion"><%- include('icon', { n: 'heart' }) %><span data-like-count="<%= post.id %>"><%= d.likes %></span></button>
         <a class="act" href="<%= threadUrl %>#comments" aria-label="Comments"><%- include('icon', { n: 'chat' }) %><span><%= post.comment_count %></span></a>
@@ -54,4 +65,137 @@
       </span>
     </div>
   </div>
+
+  <% if (needStyle) { %><style id="pc-style">
+    /* Post card: ambient poster glow. Uses theme variables only. */
+    .pcard.pc {
+      position: relative; isolation: isolate; overflow: hidden;
+      display: flex; flex-direction: column; gap: 0;
+      padding: 12px 12px 10px; border-radius: 20px;
+      background: color-mix(in srgb, var(--surface, #12151c) 82%, #000);
+      border: 1px solid rgba(255, 255, 255, .07);
+      box-shadow: 0 10px 28px -16px rgba(0, 0, 0, .75);
+      transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease, border-color .35s ease;
+    }
+
+    /* the glow: the poster itself, blown up and blurred behind everything */
+    .pcard.pc .pc-ambient {
+      position: absolute; inset: -30%; width: 160%; height: 160%; z-index: -2;
+      object-fit: cover; filter: blur(46px) saturate(1.7); opacity: .42;
+      transform: scale(1.05); transition: opacity .4s ease, transform .6s ease; pointer-events: none;
+    }
+    /* darken toward the bottom so text stays readable */
+    .pcard.pc::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background: linear-gradient(180deg, rgba(8, 10, 14, .10) 0%, rgba(8, 10, 14, .55) 58%, rgba(8, 10, 14, .86) 100%);
+    }
+    /* soft light sweep on hover */
+    .pcard.pc .pc-sheen {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+      background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .10) 50%, transparent 65%);
+      transform: translateX(-60%); transition: transform .8s ease, opacity .3s ease;
+    }
+
+    /* full poster, never cropped */
+    .pcard.pc .pcard-poster {
+      position: relative; z-index: 1; display: block; width: 100%;
+      aspect-ratio: 2 / 3; border-radius: 14px; overflow: hidden;
+      background: rgba(255, 255, 255, .05);
+      box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .10);
+      transition: transform .4s cubic-bezier(.2, .8, .2, 1);
+    }
+    .pcard.pc .pcard-poster img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .pcard.pc .pcard-poster-fallback { display: grid; place-items: center; width: 100%; height: 100%; color: rgba(255, 255, 255, .4); }
+    .pcard.pc .pcard-poster-fallback svg { width: 34px; height: 34px; }
+
+    .pc-new {
+      position: absolute; top: 8px; left: 8px; height: 20px; padding: 0 9px; display: inline-flex; align-items: center;
+      border-radius: 999px; font: 700 10.5px/1 var(--font); letter-spacing: .04em; text-transform: uppercase;
+      color: var(--pf-on, #1a1205); background: linear-gradient(135deg, var(--accent-2, var(--accent)), var(--accent));
+      pointer-events: none;
+    }
+
+    /* watchlist bookmark: frosted glass pill on the poster */
+    .pcard.pc .wl-btn--poster {
+      position: absolute; top: 20px; right: 20px; z-index: 3;
+      width: 34px; height: 34px; display: grid; place-items: center; padding: 0;
+      border-radius: 999px; color: #fff; cursor: pointer;
+      background: rgba(10, 12, 16, .55); border: 1px solid rgba(255, 255, 255, .18);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      transition: transform .15s ease, background .2s ease, color .2s ease;
+    }
+    .pcard.pc .wl-btn--poster:hover { background: rgba(10, 12, 16, .75); }
+    .pcard.pc .wl-btn--poster:active { transform: scale(.9); }
+    .pcard.pc .wl-btn--poster[aria-pressed="true"] { color: var(--accent); }
+    .pcard.pc .wl-btn--poster[aria-pressed="true"] svg { fill: currentColor; }
+
+    /* text */
+    .pcard.pc .pcard-body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; padding: 11px 2px 0; min-width: 0; }
+    .pcard.pc .pcard-movie {
+      align-self: flex-start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font: 700 10.5px/1.2 var(--font); letter-spacing: .09em; text-transform: uppercase;
+      color: color-mix(in srgb, var(--accent) 80%, #fff); text-decoration: none; opacity: .95;
+    }
+    .pcard.pc .pcard-movie:hover { text-decoration: underline; }
+    .pcard.pc .pcard-title {
+      margin: 0; font: 700 15px/1.3 var(--font); color: #fff; text-wrap: balance;
+      display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .pcard.pc .pcard-title a { color: inherit; text-decoration: none; }
+
+    /* footer: author left, actions right, hairline above */
+    .pcard.pc .pcard-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 8px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, .09);
+    }
+    .pcard.pc .pcard-author {
+      display: inline-flex; align-items: center; gap: 7px; min-width: 0; position: relative; z-index: 2;
+      font: 600 12px/1 var(--font); color: rgba(255, 255, 255, .85); text-decoration: none;
+    }
+    .pcard.pc .pcard-author span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 90px; }
+    .pcard.pc .pcard-actions { display: inline-flex; align-items: center; gap: 2px; position: relative; z-index: 2; flex: none; }
+    .pcard.pc .act {
+      display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 7px; border-radius: 999px;
+      font: 600 11.5px/1 var(--font); color: rgba(255, 255, 255, .75); background: transparent; border: 0; cursor: pointer; text-decoration: none;
+      transition: background .2s ease, color .2s ease;
+    }
+    .pcard.pc .act svg { width: 15px; height: 15px; transition: transform .15s ease; }
+    .pcard.pc .act:hover { background: rgba(255, 255, 255, .10); color: #fff; }
+    .pcard.pc .act.like.on { color: #ff5a7a; }
+    .pcard.pc .act.like.on svg { fill: currentColor; }
+    .pcard.pc .act.like:active svg { transform: scale(1.35); }
+
+    /* compact tiles */
+    .pcard--tile.pc { padding: 9px 9px 8px; border-radius: 17px; }
+    .pcard--tile .pcard-body { padding-top: 9px; }
+    .pcard--tile .pcard-title { font-size: 13.5px; }
+    .pcard--tile .pcard-author span:last-child { max-width: 64px; }
+    .pcard--tile .act { padding: 0 5px; }
+    .pcard--tile .wl-btn--poster { top: 16px; right: 16px; width: 30px; height: 30px; }
+
+    .pcard.pc:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent); }
+
+    /* laptop: lift, brighter glow, light sweep */
+    @media (hover: hover) {
+      .pcard.pc:hover {
+        transform: translateY(-4px);
+        border-color: color-mix(in srgb, var(--accent) 38%, rgba(255, 255, 255, .1));
+        box-shadow: 0 26px 50px -22px color-mix(in srgb, var(--accent) 55%, rgba(0, 0, 0, .8));
+      }
+      .pcard.pc:hover .pc-ambient { opacity: .62; transform: scale(1.12); }
+      .pcard.pc:hover .pcard-poster { transform: scale(1.02); }
+      .pcard.pc:hover .pc-sheen { opacity: 1; transform: translateX(60%); }
+    }
+
+    /* phone: press feedback */
+    @media (hover: none) {
+      .pcard.pc:active { transform: scale(.985); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pcard.pc, .pcard.pc .pc-ambient, .pcard.pc .pcard-poster, .pcard.pc .pc-sheen, .pcard.pc .act svg { transition: none; }
+      .pcard.pc:hover, .pcard.pc:hover .pcard-poster, .pcard.pc:active { transform: none; }
+      .pcard.pc:hover .pc-sheen { opacity: 0; }
+    }
+  </style><% } %>
 </article>
