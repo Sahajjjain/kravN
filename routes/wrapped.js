@@ -14,6 +14,13 @@ const local = (d) => new Date(new Date(d).getTime() + TZ * 60000); // read with 
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DAY_PLURAL = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
+
+/* time-of-day buckets (local time): index = periodOf(hour) */
+const PERIODS = [['Morning', '☀️'], ['Afternoon', '🌤️'], ['Evening', '🌆'], ['Late Night', '🌙']];
+const periodOf = (h) => (h >= 5 && h < 11 ? 0 : h >= 11 && h < 17 ? 1 : h >= 17 && h < 22 ? 2 : 3);
+const fmtHour = (h) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
+const shortDay = (t) => { const d = new Date(t); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)}`; };
 
 const FRANCHISES = {
   Marvel: ['avengers', 'iron man', 'thor', 'captain america', 'spider-man', 'guardians of the galaxy', 'black panther', 'doctor strange', 'deadpool', 'ant-man', 'marvel'],
@@ -57,6 +64,52 @@ async function actorPhoto(name) {
     if (photo) photoCache.set(key, photo);
     return photo;
   } catch (e) { return ''; }
+}
+
+/* ---------- community stats (both are optional: a failure just hides the slide) ---------- */
+
+// where the user ranks among everyone active this year (a post counts 2, a comment 1)
+async function activityRank(from, to, myScore) {
+  try {
+    const [rows] = await pool.query(
+      `SELECT user_id, SUM(w) AS s FROM (
+         SELECT user_id, 2 AS w FROM posts WHERE created_at >= ? AND created_at < ?
+         UNION ALL
+         SELECT user_id, 1 AS w FROM comments WHERE created_at >= ? AND created_at < ?
+       ) t GROUP BY user_id`, [from, to, from, to]);
+    const total = rows.length;
+    if (total < 5) return null;
+    const higher = rows.filter((r) => Number(r.s) > myScore).length;
+    const pct = Math.max(1, Math.ceil(((higher + 1) / total) * 100));
+    return pct <= 50 ? { total, pct } : null;
+  } catch (e) { return null; }
+}
+
+// the other member whose year overlaps most with yours ("Movie Twin")
+async function movieTwin(userId, keys, from, to, movies) {
+  if (!keys.length) return null;
+  const inner = `(
+      SELECT p.user_id, COALESCE(NULLIF(p.imdb_id, ''), LOWER(p.movie_name)) AS k FROM posts p
+        WHERE p.created_at >= ? AND p.created_at < ?
+      UNION ALL
+      SELECT c.user_id, COALESCE(NULLIF(p.imdb_id, ''), LOWER(p.movie_name)) AS k FROM comments c
+        JOIN posts p ON c.post_id = p.id WHERE c.created_at >= ? AND c.created_at < ?
+    ) x`;
+  try {
+    const [rows] = await pool.query(
+      `SELECT x.user_id, u.username, COUNT(DISTINCT x.k) AS shared
+       FROM ${inner} JOIN users u ON u.id = x.user_id
+       WHERE x.user_id <> ? AND x.k IN (?)
+       GROUP BY x.user_id, u.username ORDER BY shared DESC, x.user_id ASC LIMIT 1`,
+      [from, to, from, to, userId, keys]);
+    if (!rows.length) return null;
+    const twin = rows[0], shared = Number(twin.shared);
+    const [sharedRows] = await pool.query(
+      `SELECT DISTINCT x.k FROM ${inner} WHERE x.user_id = ? AND x.k IN (?) LIMIT 12`,
+      [from, to, from, to, twin.user_id, keys]);
+    const titles = sharedRows.map((r) => (movies.get(r.k) || {}).name).filter(Boolean).slice(0, 3);
+    return { username: twin.username, shared, pct: Math.max(1, Math.min(100, Math.round((shared / keys.length) * 100))), titles };
+  } catch (e) { return null; }
 }
 
 /* ---------- persona copy: [name, emoji, blurb, one-line summary] ---------- */
@@ -110,6 +163,8 @@ router.get('/wrapped', requireLogin, wrap(async (req, res) => {
   if (!user) return res.redirect('/logout');
 
   const inYear = (d) => local(d).getUTCFullYear() === year;
+  const yearFrom = new Date(Date.UTC(year, 0, 1) - TZ * 60000);
+  const yearTo = new Date(Date.UTC(year + 1, 0, 1) - TZ * 60000);
   const { posts: allPosts } = await listPosts({ userId, where: 'posts.user_id = ?', params: [userId], limit: 1000 });
   const posts = allPosts.filter((p) => inYear(p.created_at));
   const [allComments] = await pool.query(
@@ -127,21 +182,30 @@ router.get('/wrapped', requireLogin, wrap(async (req, res) => {
   ];
 
   const movies = new Map(), gMap = new Map(), fMap = new Map(), aMap = new Map();
-  const monthC = Array(12).fill(0), dayC = Array(7).fill(0);
+  const monthC = Array(12).fill(0), dayC = Array(7).fill(0), periodC = Array(4).fill(0), hourC = Array(24).fill(0);
   let night = 0, early = 0, stamps = 0, gTotal = 0;
   const perDay = new Map(); // local day number -> activity count (for streaks and "marathon" days)
   const bump = (map, k, poster) => { const e = map.get(k) || { n: 0, poster: '' }; e.n++; e.poster = e.poster || poster || ''; map.set(k, e); };
 
   ev.forEach((e) => {
-    const m = movies.get(e.key) || { name: e.name, poster: '', posts: 0, comments: 0, score: 0 };
-    m.poster = m.poster || e.poster || ''; m.score += e.w; e.post ? m.posts++ : m.comments++; movies.set(e.key, m);
+    const d = local(e.date);
+    const ok = !Number.isNaN(d.getTime());
+    const m = movies.get(e.key) || { name: e.name, poster: '', posts: 0, comments: 0, score: 0, first: null, last: null, mc: Array(12).fill(0) };
+    m.poster = m.poster || e.poster || ''; m.score += e.w; e.post ? m.posts++ : m.comments++;
+    if (ok) {
+      const t = d.getTime();
+      if (m.first === null || t < m.first) m.first = t;
+      if (m.last === null || t > m.last) m.last = t;
+      m.mc[d.getUTCMonth()]++;
+    }
+    movies.set(e.key, m);
     splitList(e.genre).forEach((g) => { g = GENRE_FIX[g] || g; const o = gMap.get(g) || { n: 0 }; o.n += e.w; gTotal += e.w; gMap.set(g, o); });
     bump(fMap, franchiseOf(e.name), e.poster);
     splitList(e.actors).slice(0, 3).forEach((a) => bump(aMap, a, e.poster));
-    const d = local(e.date);
-    if (!Number.isNaN(d.getTime())) {
+    if (ok) {
       monthC[d.getUTCMonth()]++; dayC[d.getUTCDay()]++; stamps++;
-      const h = d.getUTCHours(); if (h >= 22 || h < 4) night++; else if (h >= 4 && h < 8) early++;
+      const h = d.getUTCHours(); hourC[h]++; periodC[periodOf(h)]++;
+      if (h >= 22 || h < 4) night++; else if (h >= 4 && h < 8) early++;
       const dk = Math.floor(d.getTime() / 86400000); perDay.set(dk, (perDay.get(dk) || 0) + 1);
     }
   });
@@ -150,9 +214,11 @@ router.get('/wrapped', requireLogin, wrap(async (req, res) => {
   let streak = 0, run = 0, prevDay = null;
   [...perDay.keys()].sort((a, b) => a - b).forEach((k) => { run = prevDay !== null && k === prevDay + 1 ? run + 1 : 1; prevDay = k; if (run > streak) streak = run; });
   const busiestDay = Math.max(0, ...perDay.values());
+  const daysActive = perDay.size;
 
-  const top5 = [...movies.values()].sort((a, b) => b.score - a.score || b.posts - a.posts).slice(0, 5);
-  const genres = [...gMap.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 4)
+  const ranked = [...movies.values()].sort((a, b) => b.score - a.score || b.posts - a.posts);
+  const top5 = ranked.slice(0, 5);
+  const genres = [...gMap.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 5)
     .map(([name, o]) => ({ name, pct: Math.round((o.n / (gTotal || 1)) * 100) }));
   const genre = genres[0] || { name: 'A bit of everything', pct: 0 };
   const genreWord = genres.length ? genre.name.toLowerCase() : 'every genre';
@@ -166,18 +232,24 @@ router.get('/wrapped', requireLogin, wrap(async (req, res) => {
   if (fTop) obs = { name: fTop[0], count: fTop[1].n, type: movieNames.has(fTop[0]) ? 'movie' : 'franchise', poster: fTop[1].poster };
   if (aTop && aTop[1].n > obs.count) obs = { name: aTop[0], count: aTop[1].n, type: 'actor', poster: aTop[1].poster };
 
-  /* favourite face: the most-mentioned actor, shown only when it isn't already the obsession */
-  const sTop = topEntry(aMap, 2);
-  const star = sTop && obs.type !== 'actor' ? { name: sTop[0], count: sTop[1].n, poster: sTop[1].poster } : null;
-
-  /* actors get their own photo instead of a movie poster (falls back to the poster if no photo is found) */
-  const [obsPhoto, starPhoto] = await Promise.all([obs.type === 'actor' ? actorPhoto(obs.name) : '', star ? actorPhoto(star.name) : '']);
+  /* top actors (trading cards): up to 5, each with their own photo when one is found */
+  const actorsTop = [...aMap.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 5);
+  const [obsPhoto, ...actorPhotos] = await Promise.all([
+    obs.type === 'actor' ? actorPhoto(obs.name) : '',
+    ...actorsTop.map(([name]) => actorPhoto(name)),
+  ]);
   obs.photo = obsPhoto || '';
-  if (star) star.photo = starPhoto || '';
+  const actors = actorsTop.map(([name, o], i) => ({ name, count: o.n, photo: actorPhotos[i] || '', poster: o.poster || '' }));
 
   /* best discussion */
   const score = (p) => Number(p.like_count) * 2 + Number(p.comment_count);
   const best = [...posts].sort((a, b) => score(b) - score(a))[0];
+
+  /* most debated take: the post with the most replies (only when it differs from the most-liked one) */
+  const debatedPost = [...posts].sort((a, b) => Number(b.comment_count) - Number(a.comment_count))[0];
+  const debated = debatedPost && debatedPost !== best && Number(debatedPost.comment_count) >= 3
+    ? { title: debatedPost.title || debatedPost.movie_name, movie: debatedPost.movie_name, poster: debatedPost.poster_url || '', likes: Number(debatedPost.like_count), comments: Number(debatedPost.comment_count) }
+    : null;
 
   /* taste facts (only from columns that really exist: imdb_rating, release_date, runtime, content) */
   const uniq = new Map(); posts.forEach((p) => { const k = keyOf(p.movie_name, p.imdb_id); if (!uniq.has(k)) uniq.set(k, p); });
@@ -188,7 +260,8 @@ router.get('/wrapped', requireLogin, wrap(async (req, res) => {
   const years = uPosts.map((p) => +(String(p.release_date).match(/(?:19|20)\d{2}/) || [])[0]).filter(Boolean);
   const decades = new Map();
   years.forEach((y) => { const d = Math.floor(y / 10) * 10; decades.set(d, (decades.get(d) || 0) + 1); });
-  const dTop = [...decades.entries()].sort((a, b) => b[1] - a[1])[0];
+  const decadeList = [...decades.entries()].sort((a, b) => b[1] - a[1]);
+  const dTop = decadeList[0];
   const oldShare = years.length ? years.filter((y) => y < 2000).length / years.length : 0;
   const newShare = years.length ? years.filter((y) => y >= year - 1).length / years.length : 0;
   const avgLen = posts.length ? posts.reduce((n, p) => n + String(p.content || '').length, 0) / posts.length : 0;
@@ -210,7 +283,14 @@ router.get('/wrapped', requireLogin, wrap(async (req, res) => {
   const weekendShare = stamps ? (dayC[0] + dayC[6]) / stamps : 0;
   const top = top5[0].name;
 
-  /* ---------- traits (shared by personas and awards) ---------- */
+  /* community: rank + movie twin (run together, each fails safe) */
+  const myScore = ev.reduce((n, e) => n + e.w, 0);
+  const [rank, twin] = await Promise.all([
+    activityRank(yearFrom, yearTo, myScore),
+    movieTwin(userId, [...movies.keys()], yearFrom, yearTo, movies),
+  ]);
+
+  /* ---------- traits (shared by personas, statuses and awards) ---------- */
   const critic = posts.length >= 3 && avgLen >= 600;
   const nocturnal = stamps >= 6 && nightShare >= 0.5;
   const replyKing = comments.length >= 8 && comments.length > posts.length * 3;
@@ -250,6 +330,20 @@ router.get('/wrapped', requireLogin, wrap(async (req, res) => {
   ];
   const persona = PERSONAS.find((p) => p.on);
 
+  /* ---------- movie status (your relationship with cinema) ---------- */
+  const STATUSES = [
+    { on: comfort, name: 'In a committed relationship', emoji: '💍', blurb: 'You found your favourites and you keep coming back to them.' },
+    { on: hopper, name: 'Dating around', emoji: '💃', blurb: `${gMap.size} genres and no plans to settle down.` },
+    { on: critic, name: 'It’s complicated', emoji: '🫠', blurb: 'You love movies. You also have notes. Many notes.' },
+    { on: gemHunter, name: 'Seeing someone nobody’s heard of', emoji: '🤫', blurb: 'Your favourites are the hidden gems.' },
+    { on: nocturnal, name: 'A late-night situationship', emoji: '🌙', blurb: 'It only ever happens after dark.' },
+    { on: fresh, name: 'Chasing the next premiere', emoji: '🏃', blurb: 'You’re never loyal to anything older than last year.' },
+    { on: classic, name: 'An old-fashioned romantic', emoji: '🕯️', blurb: 'You prefer the classics, slow burn and all.' },
+    { on: replyKing, name: 'Here for the drama', emoji: '🍿', blurb: 'The thread is half the fun.' },
+    { on: true, name: 'Happily in love with cinema', emoji: '❤️', blurb: 'No drama. Just movies.' },
+  ];
+  const status = STATUSES.find((s) => s.on);
+
   /* ---------- award: never repeats the personality's own trait ---------- */
   const taken = new Set([persona.key]);
   if (persona.key === 'stan') taken.add('franchise');
@@ -286,22 +380,71 @@ router.get('/wrapped', requireLogin, wrap(async (req, res) => {
   if (hours >= 2) insights.push(`The movies you discussed add up to ${hours} hours of screen time.`);
   if (dTop && uPosts.length >= 3 && dTop[1] / uPosts.length >= 0.35) insights.push(`${Math.round((dTop[1] / uPosts.length) * 100)}% of your titles came from the ${dTop[0]}s.`);
   if (streak >= 3) insights.push(`Your longest streak: ${streak} days in a row on KravN.`);
+  if (daysActive >= 5) insights.push(`You showed up on ${daysActive} different days this year.`);
+  if (busiestDay >= 3) insights.push(`Your busiest day had ${busiestDay} posts and comments.`);
   if (stamps >= 5) insights.push(nightShare >= 0.35 ? `${Math.round(nightShare * 100)}% of your KravN time was after 10 PM.` : `${DAYS[bestDay]} is your day for movie talk.`);
   if (avgImdb) insights.push(avgImdb >= 7.5 ? `Your picks average ${avgImdb} on IMDb. You stick to the loved ones.` : avgImdb <= 6.5 ? `Your picks average ${avgImdb} on IMDb. You defend what critics ignored.` : `Your picks average ${avgImdb} on IMDb. A healthy mix of hits and risks.`);
   if (posts.length && comments.length) insights.push(comments.length > posts.length ? `You write ${(comments.length / posts.length).toFixed(1)} comments per post. You love a good reply.` : 'You start more conversations than you join.');
   if (!insights.length) insights.push(`${DAYS[bestDay]} is your day for movie talk.`);
 
+  /* ---------- new Spotify-style blocks ---------- */
+
+  // Top title journey: how your #1 title played out over the year
+  const t1 = top5[0];
+  const journey = t1.first !== null ? {
+    name: t1.name, poster: t1.poster,
+    first: shortDay(t1.first),
+    peak: MONTHS[t1.mc.indexOf(Math.max(...t1.mc))].slice(0, 3),
+    mentions: t1.posts + t1.comments,
+    months: t1.mc.filter(Boolean).length,
+  } : null;
+
+  // Time machine + movie age (needs release years)
+  let era = null;
+  if (years.length >= 3 && dTop) {
+    const avgYear = years.reduce((a, b) => a + b, 0) / years.length;
+    era = {
+      name: `${dTop[0]}s`,
+      items: decadeList.slice(0, 4).map(([d, n]) => ({ name: `${d}s`, pct: Math.round((n / years.length) * 100) })),
+      age: Math.max(0, year - Math.round(avgYear)),
+    };
+  }
+
+  // Prime time (time of day) and favourite weekday
+  let prime = null, week = null;
+  if (stamps >= 5) {
+    const bp = periodC.indexOf(Math.max(...periodC));
+    prime = {
+      name: PERIODS[bp][0], emoji: PERIODS[bp][1],
+      items: PERIODS.map(([name], i) => ({ name, pct: Math.round((periodC[i] / stamps) * 100) })),
+      peakHour: fmtHour(hourC.indexOf(Math.max(...hourC))),
+    };
+    week = {
+      name: DAY_PLURAL[bestDay], counts: dayC, best: bestDay,
+      line: weekendShare >= 0.5 ? `${Math.round(weekendShare * 100)}% of your activity landed on a weekend.` : `${Math.round((1 - weekendShare) * 100)}% of your activity happened on weekdays.`,
+    };
+  }
+
+  // Receipt (top titles, itemised)
+  const receipt = {
+    items: ranked.slice(0, 6).map((m) => ({ name: m.name, n: m.posts + m.comments })),
+    titles: movies.size, discussions: posts.length, comments: comments.length, likes,
+    total: posts.length + comments.length,
+  };
+
   const W = {
     year, username: user.username,
-    cinematic: { titles: movies.size, discussions: posts.length, comments: comments.length },
+    cinematic: { titles: movies.size, discussions: posts.length, comments: comments.length, days: daysActive },
     avgImdb, top5, genre, genres,
     personality: { name: persona.name, emoji: persona.emoji, blurb: persona.blurb },
+    status: { name: status.name, emoji: status.emoji, blurb: status.blurb },
     award: { title: award.title, emoji: award.emoji, why: award.why },
-    sentence: persona.line, guilty, insights, streak, star,
+    sentence: persona.line, guilty, insights, streak, actors,
     month: { name: MONTHS[bestMonth], counts: monthC, total: monthC[bestMonth], best: bestMonth },
     obsession: obs,
     best: best ? { title: best.title || best.movie_name, movie: best.movie_name, poster: best.poster_url || '', likes: Number(best.like_count), comments: Number(best.comment_count) } : null,
     impact: { likes, repliesReceived, discussions: posts.length },
+    debated, rank, twin, journey, era, prime, week, receipt,
   };
 
   res.render('wrapped', { nav: 'wrapped', W });

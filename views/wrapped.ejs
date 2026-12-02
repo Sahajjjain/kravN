@@ -3,6 +3,7 @@
 
 <style>
   .wr-hero, .wr-ov { --wr-grad: linear-gradient(135deg, #8b5cf6, #ec4899 60%, #f59e0b); --wr-acc: #d6ff3a; --wr-ink: #14081f; --wr-font: var(--font, system-ui), system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --wr-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
     --wr-grain: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
   .wr-mark { flex: none; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: .52em; background: var(--wr-grad); color: #fff; font: 800 1em/1 var(--wr-font); box-shadow: 0 .3em .9em -.3em rgba(236, 72, 153, .8), inset 0 0 0 1px rgba(255, 255, 255, .25); }
@@ -57,7 +58,7 @@
     .wr-hero::before { width: 420px; height: 420px; right: -150px; top: -140px; animation: none; }
     .wr-hero p.wr-lead { max-width: 34ch; }
     .wr-facts { justify-content: center; width: 100%; }
-    .wr-fact { padding: 0 16px; } .wr-fact b { font-size: 27px; }
+    .wr-fact { padding: 0 14px; } .wr-fact b { font-size: 26px; }
     .wr-cta { flex-direction: column; width: 100%; }
     .wr-go, .wr-ghost { width: 100%; }
     .wr-fan { height: 270px; width: 100%; }
@@ -74,7 +75,7 @@
   .wr-frame { position: relative; overflow: hidden; isolation: isolate; border-radius: 28px; background: #000; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
     box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .95), 0 0 0 1px rgba(255, 255, 255, .12); }
   .wr-stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
-  .wr-segs { position: absolute; z-index: 6; top: 14px; left: 14px; right: 14px; display: flex; gap: 4px; pointer-events: none; }
+  .wr-segs { position: absolute; z-index: 6; top: 14px; left: 14px; right: 14px; display: flex; gap: 3px; pointer-events: none; }
   .wr-seg { flex: 1; height: 4px; border-radius: 3px; background: rgba(255, 255, 255, .28); overflow: hidden; }
   .wr-seg i { display: block; height: 100%; width: 0; background: #fff; }
   .wr-seg.done i { width: 100%; }
@@ -123,6 +124,14 @@
   .wr-opt .wr-ic { width: 22px; height: 22px; }
   .wr-opt--ig { background: linear-gradient(45deg, rgba(240, 148, 51, .35), rgba(220, 39, 67, .35) 50%, rgba(188, 24, 136, .35)); border-color: rgba(255, 255, 255, .22); }
   .wr-hint { margin: 14px 4px 0; font-size: 12.5px; line-height: 1.5; text-align: center; color: rgba(255, 255, 255, .55); }
+  .wr-themes { margin: 0 0 14px; }
+  .wr-themes[hidden] { display: none; }
+  .wr-theme-l { display: block; margin: 0 2px 10px; font: 700 13px/1 var(--wr-font); color: rgba(255, 255, 255, .72); }
+  .wr-sw { display: flex; flex-wrap: wrap; gap: 10px; }
+  .wr-swb { width: 38px; height: 38px; padding: 0; border-radius: 50%; cursor: pointer; border: 2px solid rgba(255, 255, 255, .22); box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .3); -webkit-tap-highlight-color: transparent; transition: transform .2s; }
+  .wr-swb:hover { transform: scale(1.08); }
+  .wr-swb.on { border-color: #fff; transform: scale(1.12); box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .3), 0 0 0 3px var(--sa); }
+  .wr-swb:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   .wr-toast { position: absolute; z-index: 700; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: 90%; padding: 12px 20px; border-radius: 999px; text-align: center;
     font: 600 14px/1.25 var(--wr-font); color: #14141c; background: #fff; box-shadow: 0 14px 40px rgba(0, 0, 0, .5); animation: wr-sheetup .25s both; }
   .wr-toast[hidden] { display: none; }
@@ -190,6 +199,27 @@
   .wr-st { flex: 1; height: 170px; border-radius: 28px; background: rgba(255, 255, 255, .12); display: flex; flex-direction: column; justify-content: center; align-items: center; }
   .wr-st b { font-weight: 900; font-size: 70px; line-height: 80px; color: var(--ac); } .wr-st span { font-weight: 600; font-size: 24px; line-height: 32px; color: rgba(255, 255, 255, .85); }
   .wr-pill { height: 84px; padding: 0 40px; border-radius: 42px; display: inline-flex; align-items: center; background: var(--ac); color: var(--wr-ink); font-weight: 800; font-size: 40px; white-space: nowrap; transform: rotate(-2deg); }
+
+  /* receipt */
+  .wr-rcw { transform: rotate(-2deg); }
+  .wr-rc { position: relative; width: 720px; box-sizing: border-box; padding: 40px 44px 30px; background: #faf7ef; color: #17131f; font-family: var(--wr-mono); text-align: left; border-radius: 8px 8px 0 0;
+    box-shadow: 0 40px 80px -24px rgba(0, 0, 0, .75), 0 0 90px -20px var(--ac); }
+  .wr-rh { text-align: center; padding-bottom: 20px; }
+  .wr-rh b { display: block; font-weight: 800; font-size: 48px; line-height: 56px; letter-spacing: .06em; }
+  .wr-rh span { display: block; margin-top: 8px; font-size: 26px; line-height: 32px; color: rgba(23, 19, 31, .65); }
+  .wr-rd { height: 0; margin: 4px 0 14px; border-top: 3px dashed rgba(23, 19, 31, .45); }
+  .wr-rt { display: flex; justify-content: space-between; height: 36px; line-height: 36px; font-size: 24px; color: rgba(23, 19, 31, .55); }
+  .wr-rr { display: flex; align-items: center; gap: 22px; height: 56px; font-size: 34px; font-weight: 700; }
+  .wr-rr b { flex: none; width: 58px; text-align: right; font-weight: 800; }
+  .wr-rr span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wr-rs { display: flex; justify-content: space-between; align-items: center; height: 48px; font-size: 30px; }
+  .wr-rs b { font-weight: 800; }
+  .wr-rtot { display: flex; justify-content: space-between; align-items: center; height: 60px; font-size: 40px; font-weight: 800; }
+  .wr-rf { margin-top: 6px; text-align: center; font-size: 24px; line-height: 40px; letter-spacing: .08em; }
+  .wr-bc { position: relative; height: 90px; margin: 14px 0 0; }
+  .wr-bc i { position: absolute; top: 0; bottom: 0; background: #17131f; }
+  .wr-rz { display: block; width: 720px; height: 14px; }
+
   .wr-c, .wr-ci, .wr-pbox { isolation: isolate; }
   @media (hover: none) { .wr-c::after { display: none; } }
   @media (prefers-reduced-motion: reduce) { .wr-c, .wr-c::after, .wr-hero::after { animation: none !important; } }
@@ -222,6 +252,7 @@
         <div class="wr-fact"><b><%= W.cinematic.titles %></b><span>Titles</span></div>
         <div class="wr-fact"><b><%= W.cinematic.discussions %></b><span>Discussions</span></div>
         <div class="wr-fact"><b><%= W.cinematic.comments %></b><span>Comments</span></div>
+        <div class="wr-fact"><b><%= W.cinematic.days %></b><span>Active days</span></div>
       </div>
       <div class="wr-cta">
         <button type="button" class="wr-go" id="wr-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg> Play my Wrapped</button>
@@ -246,10 +277,17 @@
   var W = <%- JSON.stringify(W).replace(/</g, '\\u003c') %>;
   var SW = 1080, SH = 1920, BW = 900, GAP = 38, DUR = 6500;
   var FAM = getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif';
-  var SER = "'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif";
+  var MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace";
   /* neon-on-dark palettes: [base, blob A, blob B, accent] */
   var PAL = [['#0d0716', '#7c3aed', '#ff3cac', '#d6ff3a'], ['#12060a', '#ff5a1f', '#ff2e7e', '#ffe14a'], ['#04100f', '#00d4b4', '#3b5bff', '#fff25a'],
     ['#10061a', '#ff3cac', '#7c3aed', '#74f7ff'], ['#050a1c', '#2f5bff', '#00e0ff', '#ff9ad5'], ['#07120a', '#35e06b', '#e8ff3a', '#ff7ad9'], ['#130a04', '#ffb11f', '#ff4d4d', '#ffe66d']];
+
+  /* poster themes: [base, blob A, blob B, accent] */
+  var THEMES = [
+    { n: 'Neon', p: PAL[0] }, { n: 'Sunset', p: PAL[1] }, { n: 'Lagoon', p: PAL[2] }, { n: 'Candy', p: PAL[3] }, { n: 'Ocean', p: PAL[4] },
+    { n: 'Mint', p: PAL[5] }, { n: 'Gold', p: PAL[6] }, { n: 'Mono', p: ['#0a0a0a', '#3a3a3a', '#1c1c1c', '#ffffff'] }, { n: 'Cinema', p: ['#120406', '#b3122e', '#4a0a14', '#ffd86b'] }];
+  var themeIdx = 0;
+  try { var ts = parseInt(localStorage.getItem('kravnWrappedTheme'), 10); if (ts >= 0 && ts < THEMES.length) themeIdx = ts; } catch (e) {}
 
   function proxy(u) { return u ? '/api/wrapped/img?u=' + encodeURIComponent(u) : ''; }
   function clip(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
@@ -277,10 +315,10 @@
   /* ================= slide specs: one spec drives BOTH the live view and the PNG export ================= */
   var outT;
   var S = [];
-  function add(tag, blocks) { S.push({ tag: tag, pal: PAL[S.length % PAL.length], blocks: blocks }); }
+  function add(tag, blocks, pal) { S.push({ tag: tag, pal: pal || PAL[S.length % PAL.length], blocks: blocks }); }
   var t1 = W.top5[0];
   var obsImg = W.obsession.photo || W.obsession.poster;
-  var starImg = W.star ? (W.star.photo || W.star.poster) : '';
+  var plural = function (n, a, b) { return n + ' ' + (n === 1 ? a : b); };
 
   add('KravN Wrapped', [
     { t: 'sub', text: '@' + W.username },
@@ -293,32 +331,74 @@
     { t: 'num', v: W.cinematic.comments, label: 'comments written', size: 190 },
     { t: 'sub', text: W.avgImdb ? 'Your picks averaged ' + W.avgImdb + ' on IMDb.' : 'Every single one counted.' }]);
 
+  if (W.rank) add('Your rank', [
+    { t: 'sub', text: 'On KravN, you’re in the' },
+    { t: 'big', text: 'Top ' + W.rank.pct + '%', size: 220 },
+    { t: 'sub', text: 'most active movie fans of ' + W.year + '.' }]);
+
   add('Your top 5', [
     { t: 'cards', items: W.top5.slice(0, 5).map(function (m, i) { return { url: m.poster, name: m.name, rank: i + 1 }; }) },
     { t: 'sub', text: '#1 · ' + clip(t1.name, 60) }]);
 
-  add('Your genre', [
+  if (W.journey) add('Your top title’s journey', [
+    { t: 'sub', text: 'You and ' + clip(W.journey.name, 40) + ', all year long' },
+    { t: 'poster', url: W.journey.poster, name: W.journey.name, w: 360, rot: -3 },
+    { t: 'stats', fs: 56, items: [[W.journey.first, 'first mentioned'], [W.journey.peak, 'peak month'], [W.journey.mentions + '×', 'times mentioned']] },
+    { t: 'sub', text: W.journey.months === 1 ? 'All in one month. Intense.' : 'It stayed with you for ' + W.journey.months + ' months.' }]);
+
+  add('Your top genres', [
     { t: 'sub', text: 'Based on what you actually posted' }, { t: 'big', text: W.genre.name, size: W.genre.name.length > 8 ? 112 : 160 }]
     .concat(W.genres.length ? [{ t: 'meter', items: W.genres }] : []));
 
-  add('Your personality', [
-    { t: 'emoji', text: W.personality.emoji }, { t: 'big', text: W.personality.name, size: 112 }, { t: 'sub', text: W.personality.blurb }]);
-
-  add('Your busiest month', [
-    { t: 'sub', text: 'You were most active in' }, { t: 'big', text: W.month.name, size: 150 },
-    { t: 'sub', text: W.month.total + ' posts & comments' }, { t: 'bars', counts: W.month.counts, hi: W.month.best }]);
+  if (W.actors.length >= 3) add('Your top actors', [
+    { t: 'cards', items: W.actors.map(function (a, i) { return { url: a.photo || a.poster, name: a.name, rank: i + 1 }; }) },
+    { t: 'sub', text: '#1 · ' + clip(W.actors[0].name, 40) + ' · in ' + plural(W.actors[0].count, 'of your titles', 'of your titles') }]);
 
   add('Your obsession', [{ t: 'sub', text: 'You couldn’t stop talking about' }]
     .concat(obsImg ? [{ t: 'poster', url: obsImg, name: W.obsession.name, w: 400, rot: -3 }] : [{ t: 'emoji', text: '🔥' }])
     .concat([{ t: 'big', text: W.obsession.name }, { t: 'sub', text: W.obsession.count ? W.obsession.type + ' · mentioned ' + W.obsession.count + ' times' : 'a true classic' }]));
 
-  if (W.star) add('Your favourite face', [{ t: 'sub', text: 'The name you kept coming back to' }]
-    .concat(starImg ? [{ t: 'poster', url: starImg, name: W.star.name, w: 360, rot: 3 }] : [])
-    .concat([{ t: 'big', text: W.star.name }, { t: 'sub', text: 'appeared in ' + W.star.count + ' of your titles' }]));
+  if (W.twin) add('Your movie twin', [
+    { t: 'sub', text: 'Your KravN movie twin is' }, { t: 'emoji', text: '👯' },
+    { t: 'big', text: '@' + W.twin.username, size: 110 },
+    { t: 'pill', text: W.twin.pct + '% match' },
+    { t: 'sub', text: 'You both discussed ' + plural(W.twin.shared, 'title', 'titles') + (W.twin.titles.length ? ', including ' + W.twin.titles.map(function (n) { return clip(n, 28); }).join(', ') : '') + '.' }]);
+
+  if (W.era) add('Your time machine', [
+    { t: 'sub', text: 'Your time machine landed in the' },
+    { t: 'big', text: W.era.name, size: 170 },
+    { t: 'meter', items: W.era.items },
+    { t: 'sub', text: 'Movie age: ' + plural(W.era.age, 'year', 'years') + '. That’s the average age of the films you discussed.' }]);
+
+  if (W.prime) add('Your prime time', [
+    { t: 'sub', text: 'Your prime time is' }, { t: 'emoji', text: W.prime.emoji },
+    { t: 'big', text: W.prime.name, size: 130 },
+    { t: 'meter', items: W.prime.items },
+    { t: 'sub', text: 'Your peak hour: ' + W.prime.peakHour }]);
+
+  add('Your busiest month', [
+    { t: 'sub', text: 'You were most active in' }, { t: 'big', text: W.month.name, size: 150 },
+    { t: 'sub', text: W.month.total + ' posts & comments' }, { t: 'bars', counts: W.month.counts, hi: W.month.best }]);
+
+  if (W.week) add('Your week', [
+    { t: 'sub', text: 'Your favourite day for movie talk' }, { t: 'big', text: W.week.name, size: 140 },
+    { t: 'bars', counts: W.week.counts, hi: W.week.best, labels: 'SMTWTFS' },
+    { t: 'sub', text: W.week.line }]);
+
+  add('Your personality', [
+    { t: 'emoji', text: W.personality.emoji }, { t: 'big', text: W.personality.name, size: 112 }, { t: 'sub', text: W.personality.blurb }]);
+
+  add('Your movie status', [
+    { t: 'sub', text: 'Your relationship with cinema' }, { t: 'emoji', text: W.status.emoji },
+    { t: 'big', text: W.status.name, size: 100 }, { t: 'sub', text: W.status.blurb }]);
 
   if (W.best) add('Your best take', [
     { t: 'sub', text: 'Your most loved discussion' }, { t: 'poster', url: W.best.poster, name: W.best.movie, w: 380, rot: -3 },
     { t: 'big', text: '“' + clip(W.best.title, 110) + '”' }, { t: 'sub', text: W.best.likes + ' likes · ' + W.best.comments + ' comments' }]);
+
+  if (W.debated) add('Your most debated take', [
+    { t: 'sub', text: 'The post everyone had something to say about' }, { t: 'poster', url: W.debated.poster, name: W.debated.movie, w: 380, rot: 3 },
+    { t: 'big', text: '“' + clip(W.debated.title, 110) + '”' }, { t: 'sub', text: W.debated.comments + ' comments · ' + W.debated.likes + ' likes' }]);
 
   add('Your impact', [
     { t: 'num', v: W.impact.likes, label: 'likes received', size: 190 },
@@ -326,8 +406,13 @@
     { t: 'num', v: W.impact.discussions, label: 'discussions created', size: 190 }]);
 
   var ins = [{ t: 'sub', text: 'Something you didn’t notice' }];
-  W.insights.slice(0, 3).forEach(function (t) { ins.push({ t: 'big', text: t, size: 62 }); });
+  W.insights.slice(0, 4).forEach(function (t) { ins.push({ t: 'big', text: t, size: 62 }); });
   add('Did you know?', ins);
+
+  add('Your receipt', [
+    { t: 'receipt', user: W.username, year: W.year, items: W.receipt.items,
+      lines: [['TITLES', W.receipt.titles], ['DISCUSSIONS', W.receipt.discussions], ['COMMENTS', W.receipt.comments], ['LIKES RECEIVED', W.receipt.likes]], total: W.receipt.total },
+    { t: 'sub', text: 'Itemised. No refunds.' }]);
 
   add('Guilty pleasure', [{ t: 'emoji', text: '🤭' }, { t: 'big', text: W.guilty, size: 76 }]);
   add('Your award', [{ t: 'sub', text: 'And the award goes to…' }, { t: 'emoji', text: W.award.emoji || '🏆' }, { t: 'big', text: W.award.title, size: 108 }, { t: 'sub', text: W.award.why }]);
@@ -338,12 +423,22 @@
     { t: 'big', text: W.personality.name, size: 88 },
     { t: 'stats', items: [[W.cinematic.titles, 'titles'], [W.cinematic.discussions, 'posts'], [W.impact.likes, 'likes'], [W.cinematic.comments, 'comments']] },
     { t: 'pill', text: (W.award.emoji || '🏆') + ' ' + W.award.title },
-    { t: 'sub', text: 'Fav genre: ' + W.genre.name + '  ·  Obsession: ' + clip(W.obsession.name, 24) }]);
+    { t: 'sub', text: 'Fav genre: ' + W.genre.name + '  ·  Obsession: ' + clip(W.obsession.name, 24) }], THEMES[themeIdx].p);
 
   var LAST = S.length - 1;
 
   /* trading-card fan: #1 in the middle, then #2 left, #3 right, #4 left, #5 right */
   function cardsOrder(items) { var a = [items[0]]; for (var r = 1; r < items.length; r++) { if ((r + 1) % 2 === 0) a.unshift(items[r]); else a.push(items[r]); } return a; }
+
+  /* receipt helpers (shared by the live view and the PNG export) */
+  var RW = 720, RPAD = 44;
+  function rcName(n) { return clip(n, 24); }
+  function barcode(seed) {
+    var h = 7, out = [], x = 0; String(seed).split('').forEach(function (ch) { h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0; });
+    while (x < RW - RPAD * 2 - 12) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; var w = 3 + ((h >> 16) % 3) * 3, g = 3 + ((h >> 20) % 2) * 3; out.push([x, w]); x += w + g; }
+    return out;
+  }
+  function zigzagPath() { var d = 'M0 0H' + RW; for (var x = RW; x > 0; x -= 24) d += ' L' + (x - 12) + ' 14 L' + (x - 24) + ' 0'; return d + ' Z'; }
 
   /* ================= live DOM renderer ================= */
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -352,6 +447,24 @@
     var f = el('span', 'wr-pfall', name); f.style.fontSize = Math.round(w * .075) + 'px'; b.appendChild(f);
     if (url) { var im = new Image(); im.alt = name || ''; im.onerror = function () { im.remove(); }; im.src = proxy(url); b.appendChild(im); }
     return b;
+  }
+  function rrow(cls, a, b, bTag) { var r = el('div', cls); var x = el(bTag || 'span', null, a), y = el(bTag === 'b' ? 'span' : 'b', null, b); r.appendChild(x); r.appendChild(y); return r; }
+  function domReceipt(b) {
+    var wrapR = el('div', 'wr-rcw'), rc = el('div', 'wr-rc');
+    var h = el('div', 'wr-rh'); h.appendChild(el('b', null, 'KRAVN CINEMA')); h.appendChild(el('span', null, '@' + clip(b.user, 22) + ' · WRAPPED ' + b.year)); rc.appendChild(h);
+    rc.appendChild(el('div', 'wr-rd'));
+    var th = el('div', 'wr-rt'); th.appendChild(el('span', null, 'QTY  ITEM')); rc.appendChild(th);
+    b.items.forEach(function (it) { var r = el('div', 'wr-rr'); r.appendChild(el('b', null, String(it.n))); r.appendChild(el('span', null, rcName(it.name))); rc.appendChild(r); });
+    rc.appendChild(el('div', 'wr-rd'));
+    b.lines.forEach(function (l) { var r = el('div', 'wr-rs'); r.appendChild(el('span', null, l[0])); r.appendChild(el('b', null, String(l[1]))); rc.appendChild(r); });
+    rc.appendChild(el('div', 'wr-rd'));
+    var tot = el('div', 'wr-rtot'); tot.appendChild(el('span', null, 'TOTAL TAKES')); tot.appendChild(el('span', null, String(b.total))); rc.appendChild(tot);
+    rc.appendChild(el('div', 'wr-rd'));
+    rc.appendChild(el('div', 'wr-rf', 'THANK YOU FOR WATCHING'));
+    var bc = el('div', 'wr-bc'); barcode(b.user + b.year).forEach(function (p) { var i = el('i'); i.style.left = p[0] + 'px'; i.style.width = p[1] + 'px'; bc.appendChild(i); }); rc.appendChild(bc);
+    wrapR.appendChild(rc);
+    var z = el('div'); z.innerHTML = '<svg class="wr-rz" viewBox="0 0 ' + RW + ' 14" aria-hidden="true"><path fill="#faf7ef" d="' + zigzagPath() + '"/></svg>'; wrapR.appendChild(z);
+    return wrapR;
   }
   function domBlock(b) {
     var e;
@@ -369,12 +482,13 @@
           if (it.url) { var im = new Image(); im.alt = it.name || ''; im.onerror = function () { im.remove(); }; im.src = proxy(it.url); ci.appendChild(im); }
           ci.appendChild(el('div', 'wr-cn', clip(it.name, 40))); ci.appendChild(el('i', 'wr-cr', '#' + it.rank)); c.appendChild(ci); e.appendChild(c);
         }); break;
-      case 'bars': e = el('div', 'wr-bars'); var mx = Math.max.apply(null, b.counts) || 1;
-        b.counts.forEach(function (c, k) { var col = el('div', 'wr-col'), bar = el('div', 'wr-pole' + (k === b.hi ? ' hi' : '')); bar.style.height = Math.max(10, c / mx * 420) + 'px'; bar.style.animationDelay = (.7 + k * .06) + 's'; col.appendChild(bar); col.appendChild(el('span', null, 'JFMAMJJASOND'.charAt(k))); e.appendChild(col); }); break;
+      case 'bars': e = el('div', 'wr-bars'); var mx = Math.max.apply(null, b.counts) || 1, lab = b.labels || 'JFMAMJJASOND';
+        b.counts.forEach(function (c, k) { var col = el('div', 'wr-col'), bar = el('div', 'wr-pole' + (k === b.hi ? ' hi' : '')); bar.style.height = Math.max(10, c / mx * 420) + 'px'; bar.style.animationDelay = (.7 + k * .06) + 's'; col.appendChild(bar); col.appendChild(el('span', null, lab.charAt(k))); e.appendChild(col); }); break;
       case 'meter': e = el('div', 'wr-meter'); var mm = Math.max.apply(null, b.items.map(function (x) { return x.pct; })) || 1;
         b.items.forEach(function (it, k) { var r = el('div', 'wr-row'), t = el('div', 'wr-track'), f = el('i'); f.style.width = (it.pct / mm * 100) + '%'; f.style.animationDelay = (.8 + k * .12) + 's'; t.appendChild(f); r.appendChild(el('em', null, it.name)); r.appendChild(t); r.appendChild(el('b', null, it.pct + '%')); e.appendChild(r); }); break;
-      case 'stats': e = el('div', 'wr-stats'); b.items.forEach(function (it) { var s = el('div', 'wr-st'); s.appendChild(el('b', null, String(it[0]))); s.appendChild(el('span', null, it[1])); e.appendChild(s); }); break;
+      case 'stats': e = el('div', 'wr-stats'); b.items.forEach(function (it) { var s = el('div', 'wr-st'), v = el('b', null, String(it[0])); if (b.fs) v.style.fontSize = b.fs + 'px'; s.appendChild(v); s.appendChild(el('span', null, it[1])); e.appendChild(s); }); break;
       case 'pill': e = el('div', 'wr-pill', b.text); break;
+      case 'receipt': e = domReceipt(b); break;
     }
     return e;
   }
@@ -420,6 +534,7 @@
     var L = wrapLines(c, text, max, font); if (L.length <= n) return L;
     L = L.slice(0, n); var last = L[n - 1] + '…'; while (last.length > 2 && c.measureText(last).width > max) last = last.slice(0, -2) + '…'; L[n - 1] = last; return L;
   }
+  function receiptH(b) { return 764 + 56 * b.items.length; }
   function measure(c, b) {
     switch (b.t) {
       case 'big': b._s = bigSize(b); b._L = wrapLines(c, b.text, BW, '900 ' + b._s + 'px ' + FAM, (-.03 * b._s) + 'px'); ls(c); return b._L.length * b._s * 1.04;
@@ -432,6 +547,7 @@
       case 'meter': return b.items.length * 84 - 10;
       case 'stats': return 170;
       case 'pill': return 84;
+      case 'receipt': return receiptH(b) + 14;
     }
     return 0;
   }
@@ -493,6 +609,31 @@
     c.save(); c.globalAlpha = .55; c.fillStyle = c.createPattern(noise(), 'repeat'); c.fillRect(0, 0, SW, SH); c.restore();
     var fs = c.createLinearGradient(0, 1620, 0, SH); fs.addColorStop(0, 'rgba(0,0,0,0)'); fs.addColorStop(1, 'rgba(0,0,0,.6)'); c.fillStyle = fs; c.fillRect(0, 1620, SW, 300);
   }
+  function dash(c, x1, x2, y) { c.save(); c.setLineDash([12, 10]); c.lineWidth = 3; c.strokeStyle = 'rgba(23,19,31,.45)'; c.beginPath(); c.moveTo(x1, y); c.lineTo(x2, y); c.stroke(); c.restore(); }
+  function drawReceipt(c, b, y, ac) {
+    var H = receiptH(b), x0 = (SW - RW) / 2, xl = x0 + RPAD, xr = x0 + RW - RPAD, cx = SW / 2, ink = '#17131f';
+    c.save(); c.translate(cx, y + H / 2); c.rotate(-2 * Math.PI / 180); c.translate(-cx, -(y + H / 2));
+    /* paper with torn edge */
+    function paper() { c.beginPath(); c.moveTo(x0 + 8, y); c.lineTo(x0 + RW - 8, y); c.arcTo(x0 + RW, y, x0 + RW, y + 8, 8); c.lineTo(x0 + RW, y + H); for (var x = x0 + RW; x > x0; x -= 24) { c.lineTo(x - 12, y + H + 14); c.lineTo(x - 24, y + H); } c.lineTo(x0, y + 8); c.arcTo(x0, y, x0 + 8, y, 8); c.closePath(); }
+    c.save(); c.shadowColor = rgba(ac, .5); c.shadowBlur = 90; c.fillStyle = '#faf7ef'; paper(); c.fill(); c.restore();
+    c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 50; c.shadowOffsetY = 26; c.fillStyle = '#faf7ef'; paper(); c.fill(); c.restore();
+    c.fillStyle = ink; c.textBaseline = 'middle';
+    c.textAlign = 'center'; c.font = '800 48px ' + MONO; ls(c, '2.9px'); c.fillText('KRAVN CINEMA', cx, y + 64); ls(c);
+    c.font = '400 26px ' + MONO; c.fillStyle = 'rgba(23,19,31,.65)'; c.fillText('@' + clip(b.user, 22) + ' · WRAPPED ' + b.year, cx, y + 118);
+    dash(c, xl, xr, y + 152);
+    c.textAlign = 'left'; c.font = '400 24px ' + MONO; c.fillStyle = 'rgba(23,19,31,.55)'; c.fillText('QTY  ITEM', xl, y + 190);
+    var r = b.items.length, ry = y + 240;
+    c.fillStyle = ink; c.font = '700 34px ' + MONO;
+    b.items.forEach(function (it, i) { var cy = ry + i * 56 + 28; c.textAlign = 'right'; c.fillText(String(it.n), xl + 58, cy); c.textAlign = 'left'; c.fillText(rcName(it.name), xl + 80, cy); });
+    var yA = ry + r * 56; dash(c, xl, xr, yA + 8);
+    b.lines.forEach(function (l, j) { var cy = yA + 50 + j * 48; c.font = '400 30px ' + MONO; c.textAlign = 'left'; c.fillText(l[0], xl, cy); c.font = '800 30px ' + MONO; c.textAlign = 'right'; c.fillText(String(l[1]), xr, cy); });
+    var d2 = yA + 232; dash(c, xl, xr, d2);
+    c.font = '800 40px ' + MONO; c.textAlign = 'left'; c.fillText('TOTAL TAKES', xl, d2 + 52); c.textAlign = 'right'; c.fillText(String(b.total), xr, d2 + 52);
+    var d3 = d2 + 96; dash(c, xl, xr, d3);
+    c.textAlign = 'center'; c.font = '400 24px ' + MONO; ls(c, '1.9px'); c.fillText('THANK YOU FOR WATCHING', cx, d3 + 44); ls(c);
+    c.fillStyle = ink; barcode(b.user + b.year).forEach(function (p) { c.fillRect(xl + p[0], d3 + 76, p[1], 90); });
+    c.restore();
+  }
   function drawMark(c, x, y, s) {
     var g = c.createLinearGradient(x, y, x + s, y + s); g.addColorStop(0, '#8b5cf6'); g.addColorStop(.6, '#ec4899'); g.addColorStop(1, '#f59e0b');
     c.save(); c.shadowColor = 'rgba(236,72,153,.7)'; c.shadowBlur = 24; c.fillStyle = g; rrect(c, x, y, s, s, s * .28); c.fill(); c.restore();
@@ -512,23 +653,24 @@
       case 'cards': var arr = cardsOrder(b.items), m = arr.length, list = arr.map(function (it, k) { return { it: it, d: k - (m - 1) / 2 }; });
         list.sort(function (a, z) { return Math.abs(z.d) - Math.abs(a.d); });
         list.forEach(function (o) { cardAt(c, o.it, SW / 2 + o.d * 150, y + 60 + o.d * o.d * 14, o.d * 7, ac, p); }); break;
-      case 'bars': var mx = Math.max.apply(null, b.counts) || 1, gap = (BW - 12 * 52) / 11, bx = (SW - BW) / 2;
+      case 'bars': var cnt = b.counts.length, mx = Math.max.apply(null, b.counts) || 1, gap = (BW - cnt * 52) / (cnt - 1), bx = (SW - BW) / 2, lab = b.labels || 'JFMAMJJASOND';
         b.counts.forEach(function (v, k) { var h = Math.max(10, v / mx * 420), x = bx + k * (52 + gap);
           if (k === b.hi) { c.save(); c.shadowColor = ac; c.shadowBlur = 50; }
           c.fillStyle = k === b.hi ? ac : 'rgba(255,255,255,.28)'; rrect(c, x, y + 420 - h, 52, h, 14); c.fill(); if (k === b.hi) c.restore();
-          c.fillStyle = 'rgba(255,255,255,.8)'; c.font = '700 28px ' + FAM; c.fillText('JFMAMJJASOND'.charAt(k), x + 26, y + 445); }); break;
+          c.fillStyle = 'rgba(255,255,255,.8)'; c.font = '700 28px ' + FAM; c.fillText(lab.charAt(k), x + 26, y + 445); }); break;
       case 'meter': var mm = Math.max.apply(null, b.items.map(function (z) { return z.pct; })) || 1, lx = (SW - BW) / 2;
         b.items.forEach(function (it, k) { var ry = y + k * 84, cy = ry + 37, tx = lx + 300, tw2 = BW - 300 - 110;
           c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = '700 32px ' + FAM; c.fillText(clampLines(c, it.name, 280, 1, '700 32px ' + FAM)[0], lx, cy);
           c.fillStyle = 'rgba(255,255,255,.2)'; rrect(c, tx, cy - 14, tw2, 28, 14); c.fill();
           c.fillStyle = ac; rrect(c, tx, cy - 14, Math.max(28, tw2 * it.pct / mm), 28, 14); c.fill();
           c.fillStyle = '#fff'; c.textAlign = 'right'; c.font = '800 30px ' + FAM; c.fillText(it.pct + '%', lx + BW, cy); }); c.textAlign = 'center'; break;
-      case 'stats': var n = b.items.length, w = (BW - (n - 1) * 20) / n, sx0 = (SW - BW) / 2;
+      case 'stats': var n = b.items.length, w = (BW - (n - 1) * 20) / n, sx0 = (SW - BW) / 2, fs = b.fs || 70;
         b.items.forEach(function (it, k) { var x = sx0 + k * (w + 20); c.fillStyle = 'rgba(255,255,255,.12)'; rrect(c, x, y, w, 170, 28); c.fill();
-          c.fillStyle = ac; c.font = '900 70px ' + FAM; c.fillText(String(it[0]), x + w / 2, y + 68);
+          c.fillStyle = ac; c.font = '900 ' + fs + 'px ' + FAM; c.fillText(String(it[0]), x + w / 2, y + 68);
           c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '600 24px ' + FAM; c.fillText(it[1], x + w / 2, y + 125); }); break;
       case 'pill': c.font = '800 40px ' + FAM; var pw = Math.min(BW, c.measureText(b.text).width + 80);
         c.save(); c.translate(SW / 2, y + 42); c.rotate(-2 * Math.PI / 180); c.fillStyle = ac; rrect(c, -pw / 2, -42, pw, 84, 42); c.fill(); c.fillStyle = '#14081f'; c.textAlign = 'center'; c.fillText(b.text, 0, 2); c.restore(); break;
+      case 'receipt': drawReceipt(c, b, y, ac); break;
     }
   }
   async function renderCanvas(sp) {
@@ -562,10 +704,12 @@
   function saveBlob(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000); }
   function fname(i) { return 'kravn-wrapped-' + W.year + '-' + (i + 1) + '.png'; }
   var blobCache = {}, pending = {}, warmed = false;
+  function ck(i) { return i === LAST ? 'p' + themeIdx : i; }
   function getBlob(i) {
-    if (blobCache[i]) return Promise.resolve(blobCache[i]);
-    if (!pending[i]) pending[i] = renderCanvas(S[i]).then(toBlob).then(function (b) { blobCache[i] = b; delete pending[i]; return b; }, function (e) { delete pending[i]; throw e; });
-    return pending[i];
+    var k = ck(i);
+    if (blobCache[k]) return Promise.resolve(blobCache[k]);
+    if (!pending[k]) pending[k] = renderCanvas(Object.assign({}, S[i])).then(toBlob).then(function (b) { blobCache[k] = b; delete pending[k]; return b; }, function (e) { delete pending[k]; throw e; });
+    return pending[k];
   }
   function warmAll() {
     if (warmed) return; warmed = true;
@@ -581,7 +725,7 @@
 
   /* ================= story viewer ================= */
   var ov, frame, stage, row, segs = [], slides = [], idx = 0, lastFocus, busy = false, warmT;
-  var saveBtn, shareBtn, moreBtn, prevBtn, nextBtn, sheet, prevImg, tabs, toastEl, toastT, shareIdx = 0, openIdx = 0, holdPaused = false, sheetOpen = false, prevUrl = '';
+  var themeRow, themeLabel, swatches = [], saveBtn, shareBtn, moreBtn, prevBtn, nextBtn, sheet, prevImg, tabs, toastEl, toastT, shareIdx = 0, openIdx = 0, holdPaused = false, sheetOpen = false, prevUrl = '';
 
   function updatePause() { ov.classList.toggle('paused', holdPaused || sheetOpen); }
   function toast(msg) { toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; }, 2600); }
@@ -621,9 +765,28 @@
     clearTimeout(warmT); warmT = setTimeout(function () { getBlob(idx).catch(noop); }, 450);
   }
 
+  function paintThemes() {
+    if (!themeRow) return;
+    themeLabel.textContent = 'Poster theme · ' + THEMES[themeIdx].n;
+    swatches.forEach(function (b, k) { b.classList.toggle('on', k === themeIdx); b.setAttribute('aria-pressed', k === themeIdx ? 'true' : 'false'); });
+  }
+  function applyTheme(i) {
+    themeIdx = i;
+    try { localStorage.setItem('kravnWrappedTheme', String(i)); } catch (e) {}
+    S[LAST].pal = THEMES[i].p;
+    if (slides.length) {
+      var old = slides[LAST], ns = domSlide(S[LAST]);
+      if (old.classList.contains('on')) ns.classList.add('on');
+      stage.replaceChild(ns, old); slides[LAST] = ns;
+      if (idx === LAST) countUp(ns);
+    }
+    paintThemes();
+    if (sheetOpen) setShareIdx(LAST);
+  }
   function setShareIdx(i) {
     shareIdx = i;
     Array.prototype.forEach.call(tabs.children, function (t, k) { t.classList.toggle('on', (k === 0 ? openIdx : LAST) === i); });
+    if (themeRow) { themeRow.hidden = i !== LAST; paintThemes(); }
     prevImg.classList.add('load');
     getBlob(i).then(function (b) {
       if (shareIdx !== i) return;
@@ -640,7 +803,7 @@
   function closeSheet() { sheetOpen = false; sheet.hidden = true; updatePause(); shareBtn.focus(); }
 
   async function nativeShare(i, imageOnly) {
-    if (canFiles && !blobCache[i]) { toast('Preparing your image…'); await getBlob(i); toast('Ready. Tap again to share.'); return; }
+    if (canFiles && !blobCache[ck(i)]) { toast('Preparing your image…'); await getBlob(i); toast('Ready. Tap again to share.'); return; }
     var blob = await getBlob(i), f = new File([blob], fname(i), { type: 'image/png' });
     var data = imageOnly ? { files: [f] } : { files: [f], title: 'My KravN Wrapped ' + W.year, text: CAP + ' ' + SITE };
     if (canFiles) {
@@ -650,7 +813,7 @@
   async function shareAll() {
     toast('Preparing all ' + S.length + ' slides…');
     if (canFiles) {
-      var miss = false; for (var q = 0; q < S.length; q++) if (!blobCache[q]) miss = true;
+      var miss = false; for (var q = 0; q < S.length; q++) if (!blobCache[ck(q)]) miss = true;
       if (miss) { for (var w = 0; w < S.length; w++) await getBlob(w); toast('Ready. Tap again to share all slides.'); return; }
     }
     var files = [];
@@ -708,7 +871,7 @@
     moreBtn = el('button', 'wr-btn wr-btn--icon'); moreBtn.type = 'button'; moreBtn.innerHTML = ICON.mr; moreBtn.setAttribute('aria-label', 'More share options'); moreBtn.hidden = !canFiles;
     saveBtn.addEventListener('click', guard(async function () { saveBlob(await getBlob(idx), fname(idx)); toast('Saved to your device'); }));
     shareBtn.addEventListener('click', guard(async function () {
-      if (canFiles && blobCache[idx]) {
+      if (canFiles && idx !== LAST && blobCache[ck(idx)]) {
         holdPaused = true; updatePause();
         try { await nativeShare(idx); } finally { holdPaused = false; updatePause(); }
       } else openSheet();
@@ -724,6 +887,15 @@
     var tA = el('button', 'wr-tab', 'This slide'), tB = el('button', 'wr-tab', 'My poster'); tA.type = tB.type = 'button';
     tA.addEventListener('click', function () { setShareIdx(openIdx); }); tB.addEventListener('click', function () { setShareIdx(LAST); });
     tabs.appendChild(tA); tabs.appendChild(tB);
+    themeRow = el('div', 'wr-themes'); themeRow.hidden = true;
+    themeLabel = el('span', 'wr-theme-l', 'Poster theme'); themeRow.appendChild(themeLabel);
+    var swr = el('div', 'wr-sw');
+    THEMES.forEach(function (t, k) {
+      var b = el('button', 'wr-swb'); b.type = 'button'; b.title = t.n; b.setAttribute('aria-label', t.n + ' theme');
+      b.style.background = 'linear-gradient(135deg,' + t.p[1] + ',' + t.p[2] + ')'; b.style.setProperty('--sa', t.p[3]);
+      b.addEventListener('click', function () { applyTheme(k); }); swr.appendChild(b); swatches.push(b);
+    });
+    themeRow.appendChild(swr);
     prevImg = el('img', 'wr-prev'); prevImg.alt = 'Preview of the image you are sharing';
     var main = el('button', 'wr-btn wr-btn--p wr-share-main'); main.type = 'button'; main.innerHTML = ICON.sh + '<span>Share image</span>';
     main.addEventListener('click', guard(function () { return nativeShare(shareIdx); }));
@@ -742,7 +914,7 @@
     }));
     opt(ICON.cp, 'Copy caption', guard(copyCaption));
     var hint = el('p', 'wr-hint', canFiles ? 'Instagram Story opens your share sheet. Pick Stories and the 9:16 image is ready to post.' : 'On a phone, Instagram Story opens straight from here. On this device the image is saved first.');
-    [h, tabs, prevImg, main, allBtn, grid, hint].forEach(function (n) { card.appendChild(n); });
+    [h, tabs, themeRow, prevImg, main, allBtn, grid, hint].forEach(function (n) { card.appendChild(n); });
     sheet.appendChild(card);
     sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
     toastEl = el('div', 'wr-toast'); toastEl.hidden = true; toastEl.setAttribute('role', 'status');

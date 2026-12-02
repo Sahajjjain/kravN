@@ -28,7 +28,6 @@
   .cu-hero::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
     background: radial-gradient(40% 70% at 8% 0%, rgba(245, 181, 68, .28), transparent), radial-gradient(36% 60% at 100% 100%, rgba(45, 212, 191, .2), transparent); }
   .cu-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-  .cu-brand { font: 700 13px/1 var(--font); color: rgba(255, 255, 255, .7); }
   .cu-top-r { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .cu-back { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; font: 600 12.5px/1 var(--font); text-decoration: none; color: rgba(255, 255, 255, .82); background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); }
   .cu-back:hover { background: rgba(255, 255, 255, .16); }
@@ -47,7 +46,6 @@
   .cu-hero .cu-btn.ghost { color: #fff; border-color: rgba(255, 255, 255, .26); }
   .cu-hero .cu-btn.ghost:hover { background: rgba(255, 255, 255, .14); }
   .cu-note { margin: 0; font-size: 12px; color: rgba(255, 255, 255, .5); }
-  @media (max-width: 560px) { .cu-hero { border-radius: 20px; } .cu-cta { width: 100%; } .cu-cta .cu-btn { flex: 1; padding: 0 12px; } }
 
   /* ---------- section heads ---------- */
   .cu-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 28px 0 12px; }
@@ -85,7 +83,6 @@
   .cu-tab.on, .cu-pill.on { color: #1a1205; background: var(--cu-grad); border-color: transparent; }
   .cu-tools { display: flex; gap: 8px; flex-wrap: wrap; }
   .cu-hint { margin: 0 2px; font-size: 12px; color: var(--cu-soft); }
-  @media (max-width: 640px) { .cu-bar-row { display: grid; } .cu-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } .cu-tools .cu-btn { padding: 0 10px; } }
 
   /* ---------- rows + cards ---------- */
   .cu-shelf { margin: 22px 0 0; }
@@ -101,7 +98,7 @@
   .cu-rarr:hover { transform: scale(1.08); }
   .cu-rarr svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .cu-rarr-l { left: -10px; } .cu-rarr-r { right: -10px; }
-  @media (hover: none), (max-width: 700px) { .cu-rarr { display: none; } .cu-rail .cu-card { width: 128px; } .cu-rail { margin: 0 -2px; gap: 12px; } }
+  @media (hover: none) { .cu-rarr { display: none; } .cu-rail .cu-card { width: 128px; } .cu-rail { margin: 0 -2px; gap: 12px; } }
   .cu-card { position: relative; min-width: 0; }
   .cu-open { display: grid; gap: 6px; align-content: start; width: 100%; padding: 0; margin: 0; border: 0; background: none; text-align: left; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .cu-poster { position: relative; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 14px; background: color-mix(in srgb, var(--text) 8%, var(--surface)); border: 1px solid var(--cu-line); box-shadow: 0 12px 26px -18px rgba(0, 0, 0, .85); transition: transform .25s ease; }
@@ -115,7 +112,6 @@
   .cu-bm.on { color: #052e2a; background: var(--cu-teal); border-color: transparent; }
   .cu-bm.on svg { fill: currentColor; }
   .cu-bm svg, .cu-seen svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-  @media (hover: hover) { .cu-seen { opacity: 0; } .cu-card:hover .cu-seen, .cu-seen:focus-visible { opacity: 1; } }
   .cu-title { margin: 0; font: 700 13.5px/1.25 var(--font); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .cu-meta { margin: 0; font-size: 12px; color: var(--cu-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cu-meta b { color: var(--cu-gold); font-weight: 700; }
@@ -270,9 +266,10 @@
   .cu-sh-act .cu-btn { padding: 0 8px; }
   .cu-toast { position: fixed; z-index: 700; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: 90%; padding: 12px 20px; border-radius: 999px; text-align: center; font: 600 14px/1.25 var(--font); color: #1a1205; background: #fff; box-shadow: 0 14px 40px rgba(0, 0, 0, .5); }
 
-    .cu-feed-stat { margin: 18px 0 8px; min-height: 20px; text-align: center; font-size: 13px; color: var(--cu-soft); }
+  .cu-feed-stat { margin: 18px 0 8px; min-height: 20px; text-align: center; font-size: 13px; color: var(--cu-soft); }
   #cu-feed .cu-grid { margin-top: 0; }
-    /* ============ hero upgrade (Wrapped-level polish) ============ */
+
+  /* ============ hero upgrade ============ */
   .cu-hero { display: grid; grid-template-columns: minmax(0, 1fr); padding: clamp(24px, 5vw, 56px) clamp(20px, 5vw, 60px); border-radius: 32px; }
   .cu-hero::before { inset: -25%; animation: cu-drift 14s ease-in-out infinite alternate;
     background: radial-gradient(40% 36% at 15% 20%, rgba(245, 181, 68, .4), transparent), radial-gradient(36% 32% at 85% 85%, rgba(45, 212, 191, .28), transparent), radial-gradient(30% 28% at 72% 8%, rgba(249, 115, 22, .22), transparent); }
@@ -280,7 +277,6 @@
     background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
   @keyframes cu-drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(-90px, 70px) scale(1.12); } }
   .cu-top { grid-column: 1 / -1; grid-row: 1; }
-  .cu-brand { font: 600 12px/1 var(--font); letter-spacing: .22em; text-transform: uppercase; color: rgba(255, 255, 255, .62); }
   .cu-arch { font-size: clamp(38px, 6vw, 68px); }
   .cu-hero .cu-cta .cu-btn:not(.ghost) { box-shadow: 0 18px 44px -16px rgba(245, 181, 68, .75); }
   .cu-facts { display: flex; flex-wrap: wrap; row-gap: 14px; margin-top: 2px; }
@@ -323,15 +319,245 @@
     .cu-fact { padding: 0 16px; } .cu-fact b { font-size: 25px; }
     .cu-hero::before { animation: none; } .cu-hero::after { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) { .cu-fp, .cu-hero::before { animation: none !important; } }
-  @media (prefers-reduced-motion: reduce) { .cu-skel, .cu-sk, .cu-sheet, .cu-ov, .cu-ticket.swap, .cu-wres { animation: none !important; } .cu-poster, .cu-btn, .cu-rbtn { transition: none; } .cu-open:hover .cu-poster { transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .cu-skel, .cu-sk, .cu-sheet, .cu-ov, .cu-ticket.swap, .cu-wres, .cu-fp, .cu-hero::before { animation: none !important; }
+    .cu-poster, .cu-btn, .cu-rbtn { transition: none; }
+    .cu-open:hover .cu-poster { transform: none; }
+  }
+
+  /* ============ Curate theme refresh ============ */
+  .cu, .cu-ov { --cu-ink: #1a1205; --cu-cream: #fff4dc;
+    --cu-grain: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  .cu-btn { font-weight: 800; }
+
+  .cu-hero { border-radius: 32px; background: radial-gradient(circle at 0% 100%, rgba(45, 212, 191, .24), transparent 46%), #0a0c10;
+    box-shadow: 0 40px 90px -50px rgba(245, 181, 68, .6), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+  .cu-hero::after { opacity: .16; mix-blend-mode: normal; background-image: var(--cu-grain); background-size: 200px 200px; }
+  .cu-hero .cu-copy::before { content: ""; position: absolute; z-index: -1; pointer-events: none; width: 620px; height: 620px; right: -200px; top: -240px; opacity: .38;
+    background: linear-gradient(135deg, #f5b544, #f97316 55%, #2dd4bf); border-radius: 58% 42% 63% 37% / 45% 58% 42% 55%; animation: cu-morph 10s ease-in-out infinite alternate; }
+  @keyframes cu-morph {
+    from { transform: rotate(18deg) scale(1); border-radius: 58% 42% 63% 37% / 45% 58% 42% 55%; }
+    to { transform: rotate(40deg) scale(1.08); border-radius: 42% 58% 40% 60% / 58% 42% 58% 42%; } }
+
+  /* logo: the KravN mark (same as Wrapped) followed by Curate */
+  .cu-brand { display: inline-flex; align-items: center; gap: 12px; flex: none; white-space: nowrap; font: 800 15px/1 var(--font); color: #fff; }
+  .cu-logo { display: inline-flex; align-items: center; flex: none; padding: .3em .6em .34em; border-radius: .42em; background: #07060c; color: #f4f2fa; font: 900 20px/1 var(--font); letter-spacing: -.04em; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+  .cu-logo b { color: #8f6cf0; font-weight: 900; }
+
+  .cu-arch { font-weight: 600; letter-spacing: -.03em; line-height: 1; text-wrap: balance; }
+  .cu-arch em { display: inline-block; margin-top: .06em; padding: 0 .16em .07em; border-radius: .3em; font-style: italic; transform: rotate(-2deg);
+    color: var(--cu-ink); -webkit-text-fill-color: var(--cu-ink); background: var(--cu-grad); -webkit-background-clip: border-box; background-clip: border-box; }
+  .cu-lead { font-size: clamp(15px, 2.2vw, 17px); line-height: 1.6; color: rgba(255, 255, 255, .78); }
+
+  .cu-hero .cu-chip { min-height: 32px; font-weight: 600; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .2); }
+  .cu-hero .cu-chip b { color: var(--cu-gold); }
+  .cu-hero button.cu-chip:hover { background: rgba(255, 255, 255, .18); }
+
+  .cu-hero .cu-cta .cu-btn { height: 56px; padding: 0 30px; font-size: 15px; }
+  .cu-hero .cu-cta .cu-btn:not(.ghost) { box-shadow: 0 18px 44px -14px rgba(245, 181, 68, .7); }
+  .cu-hero .cu-cta .cu-btn:hover { transform: translateY(-2px) rotate(-1deg); }
+  .cu-hero .cu-cta .cu-btn:active { transform: scale(.97); }
+  .cu-hero .cu-btn.ghost { background: rgba(255, 255, 255, .07); border: 2px solid rgba(255, 255, 255, .75); }
+  .cu-hero .cu-btn.ghost:hover { background: rgba(255, 255, 255, .16); }
+
+  .cu-fact b { font: 600 38px/1.05 var(--cu-serif); letter-spacing: -.02em; color: transparent; -webkit-text-fill-color: transparent; background: var(--cu-grad); -webkit-background-clip: text; background-clip: text; }
+  .cu-fact span { font: 600 13px/1 var(--font); letter-spacing: 0; text-transform: none; color: rgba(255, 255, 255, .62); }
+
+  .cu-fp { border-radius: 16px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .85), 0 0 0 4px var(--cu-cream); }
+  .cu-fp-m { padding: 5px 9px; font-size: 12px; transform: rotate(-4deg); box-shadow: 0 6px 14px rgba(0, 0, 0, .4); }
+
+  .cu-h h3, .cu-ex-h h3 { font-size: clamp(20px, 2.6vw, 26px); font-weight: 900; letter-spacing: -.035em; }
+  .cu-h h3 i, .cu-ex-h h3 i { width: 12px; height: 12px; border-radius: 50%; background: var(--cu-grad); box-shadow: 0 0 0 4px color-mix(in srgb, var(--cu-gold) 26%, transparent); }
+  .cu-shelf-h h3 { font-size: 18px; font-weight: 900; letter-spacing: -.025em; }
+
+  .cu-ticket { border-radius: 28px; padding: 16px; box-shadow: 0 40px 80px -46px rgba(245, 181, 68, .45), inset 0 0 0 1px rgba(255, 255, 255, .1); }
+  @media (min-width: 760px) { .cu-ticket { padding: 24px; } }
+  .cu-ticket-bg { opacity: .5; filter: blur(14px) saturate(1.3); transform: scale(1.15); }
+  .cu-ticket::after { content: ""; position: absolute; z-index: -1; inset: 0; opacity: .14; pointer-events: none; background-image: var(--cu-grain); background-size: 200px 200px; }
+  .cu-ticket .cu-poster { border-radius: 18px; transform: rotate(-2deg); border: 0; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .9), 0 0 0 4px var(--cu-cream), 0 0 80px -16px rgba(245, 181, 68, .55); }
+  .cu-stub { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 15px; font: 800 12.5px/1 var(--font); color: var(--cu-ink); background: var(--cu-grad); transform: rotate(-2deg); }
+  .cu-tk-i h4 { font-weight: 600; letter-spacing: -.025em; }
+  .cu-tk-a .cu-btn.ghost { border: 2px solid rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .07); }
+  .cu-tk-a .cu-btn.ghost:hover { background: rgba(255, 255, 255, .16); }
+
+  .cu-tab, .cu-pill { height: 40px; font-weight: 700; border-width: 1.5px; }
+  .cu-tab.on, .cu-pill.on { font-weight: 800; box-shadow: 0 10px 24px -10px rgba(245, 181, 68, .7); }
+  .cu-vis { background: rgba(255, 255, 255, .09); }
+
+  .cu-poster { border-radius: 16px; }
+  .cu-match { padding: 5px 9px; font-size: 11.5px; transform: rotate(-3deg); box-shadow: 0 6px 14px rgba(0, 0, 0, .45); }
+  .cu-title { font-weight: 800; letter-spacing: -.01em; }
+  @media (hover: hover) {
+    .cu-open:hover .cu-poster { transform: translateY(-5px) rotate(-.6deg); box-shadow: 0 22px 40px -16px rgba(0, 0, 0, .9), 0 0 0 2px var(--cu-gold), 0 0 34px -8px rgba(245, 181, 68, .55); }
+  }
+  .cu-msg { border-radius: 22px; }
+
+  .cu-ov { background: radial-gradient(60% 50% at 50% 0%, rgba(245, 181, 68, .12), transparent), rgba(5, 6, 9, .78); }
+  .cu-sheet { border-radius: 30px 30px 0 0; background: radial-gradient(80% 40% at 50% 0%, rgba(245, 181, 68, .12), transparent), #0f1114; }
+  @media (min-width: 760px) { .cu-sheet { border-radius: 30px; } }
+  .cu-sh-body h4 { font-size: 20px; font-weight: 900; letter-spacing: -.03em; }
+  .cu-d-main .cu-poster { border-radius: 16px; box-shadow: 0 24px 44px -16px rgba(0, 0, 0, .9), 0 0 0 4px var(--cu-cream); }
+  .cu-sw-card { box-shadow: 0 28px 50px -24px rgba(0, 0, 0, .9), 0 0 0 3px rgba(255, 244, 220, .9); }
+  .cu-wres { border-radius: 20px; }
+  .cu-bar i { height: 9px; }
+  .cu-bar i b { border-radius: 9px; }
+
+  @media (max-width: 640px) {
+    .cu-hero { border-radius: 24px; }
+    .cu-hero .cu-copy::before { width: 380px; height: 380px; right: -170px; top: -150px; opacity: .3; animation: none; }
+    .cu-hero .cu-cta .cu-btn { padding: 0 14px; }
+    .cu-fact b { font-size: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cu-hero .cu-copy::before { animation: none; }
+    .cu-hero .cu-cta .cu-btn:hover, .cu-open:hover .cu-poster { transform: none; }
+  }
+
+  /* ============ Responsive + touch optimisation (laptop and phone) ============ */
+  .cu { max-width: 100%; overflow-x: clip; }
+  .cu > *, .cu-hero > *, .cu-copy > * { min-width: 0; }
+  .cu img { max-width: 100%; }
+  .cu-hero { max-width: 100%; }
+  .cu-top { row-gap: 10px; }
+  .cu-top-r { min-width: 0; }
+
+  @media (min-width: 1100px) {
+    .cu-rail { gap: 16px; }
+    .cu-rail .cu-card { width: 176px; }
+    .cu-poster { border-radius: 18px; }
+    .cu-lead { max-width: 56ch; }
+    .cu-wl-list { max-height: min(60vh, 520px); }
+  }
+  @media (min-width: 1600px) {
+    .cu-rail .cu-card { width: 196px; }
+    .cu-grid { grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 24px 16px; }
+  }
+  @media (min-width: 860px) and (max-height: 760px) {
+    .cu-hero.has-fan { min-height: 0; }
+    .cu-fan { height: clamp(260px, 36vh, 340px); }
+    .cu-arch { font-size: clamp(34px, 5vw, 56px); }
+  }
+  @media (min-width: 641px) and (max-width: 859px) {
+    .cu-hero.has-fan .cu-copy { justify-items: start; }
+    .cu-fan { margin-bottom: 8px; }
+    .cu-rail .cu-card { width: 150px; }
+  }
+
+  @media (max-width: 640px) {
+    .cu-hero { margin-top: 10px; }
+    .cu-top { justify-content: center; }
+    .cu-top-r { justify-content: center; width: 100%; }
+    .cu-arch { font-size: clamp(34px, 11vw, 46px); }
+    .cu-lead { font-size: 15px; }
+    #cu-genres { max-width: 100%; }
+
+    .cu-hero .cu-cta { width: 100%; flex-direction: column; }
+    .cu-hero .cu-cta .cu-btn { width: 100%; flex: none; height: 54px; }
+    .cu-links { width: 100%; }
+
+    .cu-fan { height: 240px; }
+    .cu-fp { width: 104px; }
+    .cu-fp-c { width: 124px; }
+
+    .cu-h, .cu-shelf-h { flex-wrap: wrap; row-gap: 2px; }
+    .cu-h p, .cu-shelf-h p { text-align: left; }
+
+    .cu-bar-row { display: grid; }
+    .cu-tabs { margin: 0 -2px; padding-bottom: 4px; }
+    .cu-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cu-tools .cu-btn { width: 100%; padding: 0 10px; }
+    .cu-tools .cu-btn.link { grid-column: 1 / -1; }
+
+    .cu-ticket { grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 12px; border-radius: 22px; }
+    .cu-ticket .cu-poster { transform: none; box-shadow: 0 18px 36px -16px rgba(0, 0, 0, .9), 0 0 0 3px var(--cu-cream); }
+    .cu-tk-a { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+    .cu-tk-a .cu-btn { width: 100%; padding: 0 8px; }
+
+    .cu-railwrap { margin: 0 -12px; }
+    .cu-rail { padding-left: 12px; padding-right: 12px; scroll-padding-left: 12px; overscroll-behavior-x: contain; }
+    .cu-rail .cu-card { width: 132px; }
+
+    .cu-sheet { max-height: 94vh; max-height: 94dvh; }
+    .cu-sh-body { padding: 20px 16px; }
+    .cu-d-main { padding: 0 16px 16px; grid-template-columns: 1fr; justify-items: start; }
+    .cu-d-body { padding: 0 16px 20px; }
+    .cu-d-act .cu-btn { flex: 1 1 100%; }
+    .cu-tx-head { padding: 20px 60px 4px 16px; }
+    .cu-tx-tabs { padding: 10px 14px; }
+    .cu-tx-body { padding: 6px 16px 24px; }
+    .cu-bar { grid-template-columns: 84px 1fr 36px; }
+    .cu-fit { grid-template-columns: 1fr 1fr; }
+    .cu-wres { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px; }
+    .cu-wres h5 { font-size: 19px; }
+    .cu-wl-list { max-height: 52vh; max-height: 52dvh; }
+    .cu-sh-prev { height: min(42dvh, 400px); }
+    .cu-sw-info h5 { font-size: 21px; }
+  }
+
+  @media (max-width: 380px) {
+    .cu-fp { width: 92px; }
+    .cu-fp-c { width: 112px; }
+    .cu-fact { padding: 0 12px; }
+    .cu-fact b { font-size: 24px; }
+    .cu-grid { gap: 14px 8px; }
+    .cu-rail .cu-card { width: 120px; }
+    .cu-tk-a { grid-template-columns: 1fr; }
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .cu-tab, .cu-pill { height: 44px; }
+    .cu-sheet .cu-pill { height: 42px; }
+    .cu-btn.sm { height: 44px; }
+    .cu-btn.link { height: 44px; }
+    .cu-bm, .cu-seen { width: 40px; height: 40px; }
+    .cu-bm svg, .cu-seen svg { width: 17px; height: 17px; }
+    .cu-seen { top: 53px; }
+    .cu-x { width: 44px; height: 44px; }
+    .cu-wl-v button { width: 42px; height: 42px; }
+    .cu-chip { min-height: 38px; }
+    .cu-bar { min-height: 44px; }
+    .cu-open:hover .cu-poster { transform: none; box-shadow: 0 12px 26px -18px rgba(0, 0, 0, .85); }
+    .cu-btn:hover, .cu-hero .cu-cta .cu-btn:hover { transform: none; }
+    .cu-rbtn:hover { transform: none; }
+  }
+
+  :is(.cu-fp, .cu-rarr, .cu-wl-v button, .cu-vd-skip, .cu-sw-card):focus-visible { outline: 2px solid var(--cu-gold); outline-offset: 2px; }
+
+  @media (max-height: 480px) and (orientation: landscape) {
+    .cu-sheet { max-height: 100vh; max-height: 100dvh; border-radius: 0; }
+    .cu-ov { padding: 0; align-items: stretch; }
+    .cu-sw-stage { width: min(100%, 230px, max(150px, calc((100dvh - 190px) * .6667))); }
+    .cu-sw-act { gap: 12px; }
+    .cu-rbtn { width: 48px; height: 48px; }
+    .cu-rbtn.save { width: 54px; height: 54px; }
+    .cu-fan { height: 200px; }
+    .cu-wheel-hub { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+  }
+
+  /* Private / Public toggle: always visible, never clipped or covered */
+  .cu-top { position: relative; z-index: 4; }
+  .cu-top-r { margin-left: auto; flex: 0 1 auto; }
+  .cu-vis { flex: none; position: relative; z-index: 4; }
+  .cu-vis button { min-width: 74px; height: 34px; white-space: nowrap; }
+  @media (max-width: 640px) {
+    .cu-top { flex-direction: column; align-items: center; gap: 12px; }
+    .cu-top-r { margin-left: 0; width: 100%; justify-content: center; }
+    .cu-vis button { min-width: 84px; height: 38px; }
+  }
+  @media (hover: none) and (pointer: coarse) { .cu-vis button { height: 40px; } }
+
+  @supports (padding: max(0px)) {
+    .cu-toast { bottom: max(26px, calc(14px + env(safe-area-inset-bottom))); }
+    .cu-sheet { padding-bottom: max(0px, env(safe-area-inset-bottom)); }
+  }
 </style>
 
 <main class="page"><div class="shell cu" id="curate" data-user="<%= C.username %>" data-own="<%= C.isOwn ? 1 : 0 %>" data-public="<%= C.isPublic ? 1 : 0 %>">
 
 <% if (C.priv) { %>
   <div class="cu-hero">
-    <div class="cu-top"><span class="cu-brand">KravN Curate</span><a class="cu-back" href="/users/<%= encodeURIComponent(C.username) %>">← @<%= C.username %></a></div>
+    <div class="cu-top"><span class="cu-brand" aria-label="KravN Curate"><span class="cu-logo">Krav<b>N</b></span>Curate</span><a class="cu-back" href="/users/<%= encodeURIComponent(C.username) %>">← @<%= C.username %></a></div>
     <div class="cu-copy">
       <h2 class="cu-arch">This Curate is <em>private</em></h2>
       <p class="cu-lead">@<%= C.username %> keeps their picks private. Your own picks are on your Curate page.</p>
@@ -342,7 +568,7 @@
 
   <div class="cu-hero">
     <div class="cu-top">
-      <span class="cu-brand">KravN Curate</span>
+      <span class="cu-brand" aria-label="KravN Curate"><span class="cu-logo">Krav<b>N</b></span>Curate</span>
       <div class="cu-top-r">
         <a class="cu-back" href="/users/<%= encodeURIComponent(C.username) %>">← <%= C.isOwn ? 'My profile' : '@' + C.username %></a>
         <% if (C.isOwn) { %>
@@ -1326,6 +1552,7 @@
   try { canFiles = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] })); } catch (e) {}
   function proxied(u) { return '/api/curate-img?u=' + encodeURIComponent(u); }
   function loadImg(u) { return new Promise(function (ok) { if (!u) return ok(null); var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = proxied(u); }); }
+  function ls0(c, v) { if ('letterSpacing' in c) c.letterSpacing = v; }
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function wrapText(c, text, max, font) {
     c.font = font; var out = [], line = '';
@@ -1349,8 +1576,15 @@
     [[W, 240, 760, 'rgba(245,181,68,.34)'], [0, 1700, 820, 'rgba(45,212,191,.24)'], [W * .8, 1000, 600, 'rgba(249,115,22,.14)']].forEach(function (b) {
       var r = c.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]); r.addColorStop(0, b[3]); r.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = r; c.fillRect(0, 0, W, H);
     });
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = 'rgba(255,255,255,.7)'; c.font = '700 34px ' + FAM; c.fillText('KRAVN CURATE', W / 2, 150);
+    c.textBaseline = 'middle';
+    /* logo: the KravN mark (same as Wrapped) followed by Curate */
+    var lf = '900 38px ' + FAM; c.font = lf; ls0(c, '-1.52px'); var wa = c.measureText('Krav').width, wb = c.measureText('N').width;
+    c.font = '600 34px ' + FAM; ls0(c, '0px'); var w2 = c.measureText('Curate').width;
+    var lw = wa + wb + 46, lh = 62, lx = (W - (lw + 24 + w2)) / 2, ly = 119;
+    c.fillStyle = '#07060c'; rr(c, lx, ly, lw, lh, 16); c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.14)'; rr(c, lx + 1, ly + 1, lw - 2, lh - 2, 15); c.stroke();
+    c.textAlign = 'left'; c.font = lf; ls0(c, '-1.52px'); c.fillStyle = '#f4f2fa'; c.fillText('Krav', lx + 23, ly + 33); c.fillStyle = '#8f6cf0'; c.fillText('N', lx + 23 + wa, ly + 33); ls0(c, '0px');
+    c.fillStyle = 'rgba(255,255,255,.7)'; c.font = '600 34px ' + FAM; c.fillText('Curate', lx + lw + 24, ly + 32);
+    c.textAlign = 'center';
     c.fillStyle = 'rgba(255,255,255,.5)'; c.font = '600 38px ' + FAM; c.fillText('@' + user, W / 2, 214);
     var a = archetype(d.taste), lines = wrapText(c, a.name, 880, 'italic 500 104px ' + SERIF);
     c.font = 'italic 500 104px ' + SERIF; var ty = 330;
@@ -1367,8 +1601,6 @@
     var chipsY = Math.min(ry + 300 + 100, 1700), labels = d.taste.genres.slice(0, 3).map(function (x) { return x.name; }).concat(d.taste.regions.filter(function (r) { return r.code !== 'US'; }).slice(0, 1).map(function (r) { return regLabel(r.name); }));
     c.font = '700 28px ' + FAM; var widths = labels.map(function (l) { return c.measureText(l).width + 44; }), tot = widths.reduce(function (s, w) { return s + w; }, 0) + (labels.length - 1) * 12, cx = (W - tot) / 2;
     labels.forEach(function (l, i) { c.fillStyle = 'rgba(245,181,68,.16)'; rr(c, cx, chipsY, widths[i], 54, 27); c.fill(); c.strokeStyle = 'rgba(245,181,68,.5)'; c.lineWidth = 2; c.stroke(); c.fillStyle = '#f5d28a'; c.fillText(l, cx + widths[i] / 2, chipsY + 28); cx += widths[i] + 12; });
-    c.fillStyle = '#f5b544'; rr(c, W / 2 - 150, 1810, 56, 56, 16); c.fill(); c.fillStyle = '#1a1205'; c.font = '800 34px ' + FAM; c.fillText('K', W / 2 - 122, 1839);
-    c.fillStyle = 'rgba(255,255,255,.8)'; c.font = '700 32px ' + FAM; c.textAlign = 'left'; c.fillText('KravN Curate', W / 2 - 80, 1838);
     return new Promise(function (ok, no) { cv.toBlob(function (b) { cv.width = cv.height = 0; b ? ok(b) : no(new Error('export failed')); }, 'image/png'); });
   }
   function saveBlob(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000); }
