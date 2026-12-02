@@ -1,246 +1,432 @@
+<%
+  const FOUNDER_NAME = 'Sahaj Jain';
+  const shelf = (typeof favorites !== 'undefined' && favorites && favorites.length) ? favorites : [];
+  const pick = (i, n) => shelf.length ? Array.from({ length: n }, (_, k) => shelf[(i * n + k) % shelf.length]) : [];
+  const heroWords = [{ t: 'Great' }, { t: 'stories' }, { t: 'deserve' }, { t: 'great' }, { t: 'conversations.', hl: true }];
+  const cards = [
+    ['Discover', 'Trending titles, upcoming releases, genres and trailers, all in one place. Spend less time deciding and more time watching.', '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'],
+    ['Connect', 'Share reviews, theories and your boldest opinions. Follow people whose taste you trust, and find someone who agrees your favourite film is underrated.', '<path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>'],
+    ['KravN Curate', 'For the nights when endless scrolling wins. Hand-picked collections that bring you films and shows you would otherwise have missed.', '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'],
+    ['KravN Wrapped', 'Your year in cinema, in numbers. A fun look back at everything you watched, and a reminder of how well those hours were spent.', '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'],
+    ['Your space', 'Build a profile, save your favourites and give your taste an identity. Let what you love speak for you.', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']
+  ];
+  const charter = [
+    ['Opinions beat algorithms.', 'A real person\u2019s take will always tell you more than a number. KravN is built around people talking, not machines guessing.', 'Put reviews, theories and real taste front and centre.', 'Hide good films behind a black-box score.'],
+    ['Taste is personal.', 'Your favourite doesn\u2019t need anyone\u2019s permission. Popular or obscure, loved or divisive, it belongs here.', 'Welcome every kind of film, show and fan.', 'Rank people by what they like.'],
+    ['Spoilers are sacred.', 'A twist only lands once. Share your theories freely, and let everyone else choose when to find out.', 'Warn before you reveal.', 'Put the ending in the headline.'],
+    ['Less scrolling, more watching.', 'The point of a movie app is the movie. Every feature has to get you to something good faster, or it doesn\u2019t belong.', 'Shorten the road from curiosity to play.', 'Trap you in an endless feed.'],
+    ['Disagree about the ending, never about the person.', 'Passionate debate is the whole point. Cruelty is not. Argue hard, and stay kind.', 'Make room for loud, honest, friendly arguments.', 'Tolerate harassment or pile-ons.'],
+    ['Independent, honest, accountable.', 'No investors, no hidden agenda. One person who builds it, answers the email and owns the mistakes.', 'Say what\u2019s changing and fix what\u2019s broken.', 'Sell your attention.']
+  ];
+%>
 <%- include('partials/head', { title: 'About KravN' }) %>
 <%- include('partials/nav') %>
 
 <style>
   /* =====================================================================
-     KRAVN ABOUT v4: "The Making of KravN", told like rolling end credits.
-     One dark screen, centred type, story beats that rise in as you scroll,
-     and a "Roll credits" button that scrolls the page for you.
-     Same gold + teal as Home. Scoped to .ab. No sparks, grain or shine.
+     KRAVN ABOUT v9: cinematic, smooth, editorial.
+     Theme-aware (--accent / --accent-2 / --text), mobile first, scoped to .ab
      ===================================================================== */
-  .ab { --hm-grad: linear-gradient(135deg, var(--accent-2, var(--accent)), var(--accent)); --hm-on: var(--pf-on, #1a1205);
-    --hm-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-    --hm-line: color-mix(in srgb, var(--text) 11%, transparent); padding-bottom: 40px; }
-  .ab :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .ab .ab-shell { max-width: min(860px, 100% - 32px); margin-inline: auto; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  .ab { --grad: linear-gradient(135deg, var(--accent-2, var(--accent)), var(--accent)); --on: var(--pf-on, #1a1205);
+    --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    --ln: color-mix(in srgb, var(--text) 12%, transparent);
+    --card: color-mix(in srgb, var(--text) 5%, transparent);
+    --mute: color-mix(in srgb, var(--text) 70%, transparent);
+    padding-bottom: 64px; overflow-x: clip; }
+  .ab *, .ab *::before, .ab *::after { box-sizing: border-box; }
+  .ab :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .ab .wrap { max-width: min(1120px, 100% - 32px); margin-inline: auto; }
+  .ab .gt { background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; padding-right: .06em; }
+  .ab .eyebrow { display: inline-flex; align-items: center; gap: 10px; font: 700 11px/1 var(--font); letter-spacing: .2em; text-transform: uppercase; color: var(--mute); }
+  .ab .eyebrow::before { content: ""; width: 22px; height: 2px; border-radius: 2px; background: var(--grad); }
+  .ab h2.h { margin: 14px 0 0; max-width: 18ch; font: 500 clamp(30px, 5.4vw, 56px)/1.06 var(--serif); letter-spacing: -.03em; text-wrap: balance; }
+  .ab .lead { margin: 16px 0 0; max-width: 56ch; font-size: clamp(15.5px, 1.8vw, 18px); line-height: 1.7; color: var(--mute); }
+  .ab section.blk { margin-top: clamp(84px, 12vw, 160px); scroll-margin-top: 80px; }
 
-  /* ---------- title card ---------- */
-  .ab .ab-hero { --text: #fff; position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center; min-height: clamp(360px, 58vh, 500px);
-    margin: 10px 0 0; border-radius: clamp(20px, 2.6vw, 28px); color: #fff; background: #050608; text-align: center;
-    box-shadow: 0 40px 90px -60px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .07); }
-  .ab .ab-hero::before, .ab .ab-hero::after { content: ""; position: absolute; left: 0; right: 0; z-index: 2; height: clamp(12px, 2.4vw, 22px); background: #000; pointer-events: none; }
-  .ab .ab-hero::before { top: 0; } .ab .ab-hero::after { bottom: 0; }
-  .ab .ab-aurora { position: absolute; z-index: -3; inset: -25%; pointer-events: none; animation: abDrift 18s ease-in-out infinite alternate;
-    background: radial-gradient(40% 36% at 14% 24%, color-mix(in srgb, var(--accent) 30%, transparent), transparent), radial-gradient(36% 32% at 92% 88%, color-mix(in srgb, var(--accent-2, var(--accent)) 24%, transparent), transparent); }
-  @keyframes abDrift { from { transform: translate(0, 0) scale(1); } to { transform: translate(-80px, 50px) scale(1.1); } }
-  .ab .ab-wall { position: absolute; z-index: -2; inset: -20% -10%; display: grid; align-content: center; gap: 12px; transform: rotate(-6deg); opacity: .3; filter: grayscale(.45) contrast(1.05); pointer-events: none; user-select: none; -webkit-user-select: none; }
-  .ab .ab-row { display: flex; gap: 12px; width: max-content; animation: abRun var(--d, 90s) linear infinite var(--dir, normal); will-change: transform; }
-  .ab .ab-row img { width: clamp(84px, 11vw, 120px); aspect-ratio: 2 / 3; object-fit: cover; flex: none; border-radius: 8px; background: #14171c; border: 1px solid rgba(255, 255, 255, .08); -webkit-user-drag: none; }
+  .ab .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 0 26px; border-radius: 999px; font: 700 14px/1 var(--font); text-decoration: none; white-space: nowrap; cursor: pointer; border: 0; color: var(--text); translate: var(--tx, 0px) var(--ty, 0px); transition: transform .25s var(--ease), filter .2s, border-color .2s, translate .2s ease-out; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .ab .btn svg { width: 16px; height: 16px; flex: none; }
+  .ab .btn:hover { transform: translateY(-2px); } .ab .btn:active { transform: scale(.97); }
+  .ab .btn-main { color: var(--on); background: var(--grad); box-shadow: 0 18px 44px -16px color-mix(in srgb, var(--accent) 80%, transparent); }
+  .ab .btn-main:hover { filter: brightness(1.07); }
+  .ab .btn-soft { background: var(--card); border: 1px solid var(--ln); }
+  .ab .btn-soft:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+
+  /* progress bar and chapter dots */
+  .ab-bar { position: fixed; z-index: 70; top: 0; left: 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: 0 50%; background: linear-gradient(90deg, var(--accent-2, var(--accent)), var(--accent)); pointer-events: none; }
+  .ab-dots { position: fixed; z-index: 60; right: 16px; top: 50%; transform: translateY(-50%); display: none; flex-direction: column; gap: 14px; }
+  .ab-dots a { position: relative; width: 10px; height: 10px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--text) 38%, transparent); transition: .25s; }
+  .ab-dots a.on { background: var(--accent); border-color: var(--accent); transform: scale(1.35); }
+  .ab-dots a span { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); padding: 5px 10px; border-radius: 8px; font: 600 12px/1 var(--font); white-space: nowrap; color: var(--text); background: color-mix(in srgb, var(--text) 14%, var(--bg, #0b0c10)); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .ab-dots a:hover span { opacity: 1; }
+  @media (min-width: 1180px) { .ab-dots { display: flex; } }
+
+  /* ---------- hero ---------- */
+  .ab .hero { --text: #fff; --mute: rgba(255, 255, 255, .78); position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center; min-height: clamp(540px, 86svh, 760px);
+    margin-top: 10px; border-radius: clamp(22px, 3vw, 34px); color: #fff; background: #050608; text-align: center;
+    box-shadow: 0 50px 110px -60px color-mix(in srgb, var(--accent) 65%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+  .ab .aurora { position: absolute; z-index: -4; inset: -30%; pointer-events: none; animation: abDrift 20s ease-in-out infinite alternate;
+    background: radial-gradient(40% 36% at 16% 22%, color-mix(in srgb, var(--accent) 38%, transparent), transparent), radial-gradient(38% 34% at 90% 90%, color-mix(in srgb, var(--accent-2, var(--accent)) 30%, transparent), transparent); }
+  @keyframes abDrift { from { transform: translate(0, 0) scale(1); } to { transform: translate(-70px, 44px) scale(1.1); } }
+  .ab .wall { position: absolute; z-index: -3; inset: -22% -12%; display: grid; align-content: center; gap: 12px; opacity: .36; filter: grayscale(.35) contrast(1.05); pointer-events: none; user-select: none; -webkit-user-select: none;
+    transform: rotate(-7deg) translate3d(var(--px, 0px), calc(var(--py, 0px) + var(--sy, 0px)), 0); transition: transform .3s ease-out; animation: abFade 1.6s ease both; }
+  @keyframes abFade { from { opacity: 0; } to { opacity: .36; } }
+  .ab .row { display: flex; gap: 12px; width: max-content; animation: abRun var(--d, 90s) linear infinite var(--dir, normal); will-change: transform; }
+  .ab .row img { width: clamp(88px, 11vw, 128px); aspect-ratio: 2 / 3; object-fit: cover; flex: none; border-radius: 9px; background: #14171c; border: 1px solid rgba(255, 255, 255, .09); -webkit-user-drag: none; }
   @keyframes abRun { to { transform: translateX(-50%); } }
-  .ab .ab-hero.is-off :is(.ab-row, .ab-aurora) { animation-play-state: paused; }
-  .ab .ab-shade { position: absolute; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(70% 90% at 50% 50%, rgba(5, 6, 8, .92), rgba(5, 6, 8, .6) 75%, rgba(5, 6, 8, .78) 100%); }
-  .ab .ab-title { position: relative; z-index: 1; display: grid; gap: 12px; justify-items: center; padding: clamp(40px, 6vw, 70px) clamp(18px, 4vw, 48px); }
-  .ab .ab-chip { display: inline-flex; align-items: center; gap: 9px; height: 30px; padding: 0 14px; border-radius: 999px; font: 700 11px/1 var(--font); letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .78); background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .16); }
-  .ab .ab-chip i { width: 6px; height: 6px; border-radius: 50%; background: #ff4d6d; }
-  .ab .ab-pre { margin: 6px 0 -4px; font: italic 500 clamp(15px, 2vw, 20px)/1 var(--hm-serif); color: rgba(255, 255, 255, .7); }
-  .ab .ab-logo { margin: 0; font-size: clamp(42px, 7vw, 84px); font-weight: 800; line-height: .95; letter-spacing: -.05em; color: #fff; white-space: nowrap; }
-  .ab .ab-logo span { background: var(--hm-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; padding-right: .04em; }
-  .ab .ab-tag { margin: 0; font: 500 clamp(19px, 2.5vw, 28px)/1.25 var(--hm-serif); letter-spacing: -.01em; color: rgba(255, 255, 255, .92); }
-  .ab .ab-go { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 48px; margin: 12px 0 0; padding: 0 26px; border: 0; border-radius: 999px; cursor: pointer; font: 700 14px/1 var(--font); color: var(--hm-on); background: var(--hm-grad); -webkit-tap-highlight-color: transparent;
-    box-shadow: 0 18px 44px -16px color-mix(in srgb, var(--accent) 80%, transparent); transition: transform .2s, filter .2s; }
-  .ab .ab-go svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
-  .ab .ab-go:hover { transform: translateY(-1px); filter: brightness(1.06); } .ab .ab-go:active { transform: scale(.97); }
-  .ab .ab-hint { margin: 0; font-size: 12px; letter-spacing: .08em; color: rgba(255, 255, 255, .5); }
+  .ab .hero.is-off :is(.row, .aurora), .ab .ticker.is-off .ticker-t { animation-play-state: paused; }
+  .ab .shade { position: absolute; z-index: -2; inset: 0; pointer-events: none; background: radial-gradient(64% 84% at 50% 50%, rgba(5, 6, 8, .95), rgba(5, 6, 8, .64) 72%, rgba(5, 6, 8, .88) 100%); }
+  .ab .glow { position: absolute; z-index: -1; left: 0; top: 0; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 24%, transparent), transparent); transform: translate3d(var(--gx, 50%), var(--gy, 50%), 0); }
+  .ab .hero:hover .glow { opacity: 1; }
+  .ab .hero-in { display: grid; gap: 22px; justify-items: center; padding: clamp(64px, 9vw, 110px) clamp(18px, 4vw, 56px); will-change: transform, opacity; }
+  .ab .chip { display: inline-flex; align-items: center; gap: 9px; min-height: 32px; padding: 0 15px; border-radius: 999px; font: 700 11px/1 var(--font); letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .84); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .17); }
+  .ab .chip i { width: 7px; height: 7px; border-radius: 50%; background: #ff4d6d; animation: abPulse 2s infinite; }
+  @keyframes abPulse { 0% { box-shadow: 0 0 0 0 rgba(255, 77, 109, .6); } 70%, 100% { box-shadow: 0 0 0 9px rgba(255, 77, 109, 0); } }
+  .ab .hero h1 { margin: 0; max-width: 14ch; font: 500 clamp(42px, 8.4vw, 100px)/1 var(--serif); letter-spacing: -.045em; color: #fff; text-wrap: balance; }
+  .ab .hw { display: inline-block; opacity: 0; transform: translateY(.55em) rotate(2.5deg); filter: blur(10px); animation: abWord 1s var(--ease) forwards; animation-delay: calc(.2s + var(--i) * .1s); }
+  @keyframes abWord { to { opacity: 1; transform: none; filter: blur(0); } }
+  .ab .up { opacity: 0; transform: translateY(18px); animation: abUp .9s var(--ease) forwards; animation-delay: var(--d, 0s); }
+  @keyframes abUp { to { opacity: 1; transform: none; } }
+  .ab .hero .lead { margin: 0; max-width: 52ch; color: rgba(255, 255, 255, .82); }
+  .ab .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 6px; }
+  .ab .hero .btn-soft, .ab .finale .btn-soft { color: #fff; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .24); }
+  .ab .scrollcue { position: absolute; left: 50%; bottom: 20px; width: 22px; height: 36px; border: 2px solid rgba(255, 255, 255, .4); border-radius: 12px; transform: translateX(-50%); }
+  .ab .scrollcue::after { content: ""; position: absolute; left: 50%; top: 7px; width: 4px; height: 7px; margin-left: -2px; border-radius: 2px; background: #fff; animation: abCue 1.6s ease-in-out infinite; }
+  @keyframes abCue { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
 
-  /* ---------- the credits screen ---------- */
-  .ab .ab-roll { margin-top: 14px; padding: clamp(56px, 9vw, 110px) clamp(18px, 5vw, 64px) clamp(48px, 8vw, 90px); border-radius: clamp(20px, 2.6vw, 28px); text-align: center;
-    background: radial-gradient(70% 40% at 50% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), linear-gradient(180deg, #07080b, #050608 60%, #07080b);
-    border: 1px solid rgba(255, 255, 255, .07); color: #fff; --text: #fff; }
-  .ab .ab-scene { display: grid; justify-items: center; gap: clamp(18px, 2.6vw, 26px); max-width: 640px; margin: 0 auto; }
-  .ab .ab-scene + .ab-scene { margin-top: clamp(70px, 11vw, 130px); }
-  .ab .ab-label { display: inline-flex; align-items: center; gap: 12px; font: 700 11px/1 var(--font); letter-spacing: .22em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
-  .ab .ab-label::before, .ab .ab-label::after { content: ""; width: 28px; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .35)); }
-  .ab .ab-label::after { transform: scaleX(-1); }
-  .ab .ab-beat { margin: 0; font: 500 clamp(21px, 3.1vw, 31px)/1.35 var(--hm-serif); letter-spacing: -.015em; color: rgba(255, 255, 255, .94); }
-  .ab .ab-beat--soft { font-size: clamp(16px, 2vw, 19px); line-height: 1.65; font-family: var(--font); letter-spacing: 0; color: rgba(255, 255, 255, .7); max-width: 52ch; }
-  .ab .ab-beat em { font-style: italic; }
-  .ab .ab-beat b { font-weight: 500; background: var(--hm-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+  /* ---------- ticker ---------- */
+  .ab .ticker { margin-top: 18px; overflow: hidden; border-block: 1px solid var(--ln); padding: 15px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .ab .ticker-t { display: flex; gap: 34px; width: max-content; animation: abRun 42s linear infinite; font: 700 13px/1 var(--font); letter-spacing: .2em; text-transform: uppercase; color: var(--mute); }
+  .ab .ticker-t span { display: inline-flex; align-items: center; gap: 34px; white-space: nowrap; }
+  .ab .ticker-t span::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--grad); }
 
-  /* credit pairs: role over text */
-  .ab .ab-pairs { display: grid; gap: clamp(22px, 3vw, 30px); width: 100%; margin: 0; padding: 0; list-style: none; }
-  .ab .ab-pairs li { display: grid; gap: 6px; justify-items: center; }
-  .ab .ab-pairs b { font: 800 12px/1 var(--font); letter-spacing: .2em; text-transform: uppercase; background: var(--hm-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
-  .ab .ab-pairs span { font-size: clamp(15px, 1.9vw, 17px); line-height: 1.6; color: rgba(255, 255, 255, .78); max-width: 46ch; }
+  /* ---------- story ---------- */
+  .ab .scrub { margin: 26px 0 0; max-width: 24ch; font: 500 clamp(26px, 5.6vw, 62px)/1.16 var(--serif); letter-spacing: -.035em; }
+  .ab .scrub + .scrub { margin-top: clamp(40px, 7vw, 84px); }
+  .ab .scrub .w { opacity: .16; transition: opacity .4s ease; }
+  .ab .scrub .w.on { opacity: 1; }
+  .ab .scrub .w.hl.on { background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 
-  /* ---------- the founder ---------- */
-  .ab .ab-star { display: grid; justify-items: center; gap: 12px; width: 100%; padding: clamp(24px, 4vw, 36px) clamp(16px, 3vw, 28px); border-radius: 22px; border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
-    background: radial-gradient(80% 90% at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 75%), rgba(255, 255, 255, .02); }
-  .ab .ab-avatar { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; font: 800 38px/1 var(--hm-serif); color: var(--hm-on); background: var(--hm-grad); box-shadow: 0 0 0 5px rgba(255, 255, 255, .06), 0 22px 46px -16px var(--accent); }
-  .ab .ab-starring { font: 700 11px/1 var(--font); letter-spacing: .24em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
-  .ab .ab-name { margin: 0; font: 500 clamp(32px, 5.4vw, 52px)/1.05 var(--hm-serif); letter-spacing: -.025em; }
-  .ab .ab-role { font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, .65); }
-  .ab .ab-cast { display: grid; width: 100%; margin: 6px 0 0; padding: 0; list-style: none; border-top: 1px dashed rgba(255, 255, 255, .2); }
-  .ab .ab-cast li { display: grid; gap: 3px; padding: 12px 0; border-bottom: 1px dashed rgba(255, 255, 255, .12); font-size: 15px; line-height: 1.4; }
-  .ab .ab-cast b { font: 700 10.5px/1.4 var(--font); letter-spacing: .18em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
-  .ab .ab-cast span { font-weight: 600; color: rgba(255, 255, 255, .94); }
-  .ab .ab-cast small { font-weight: 400; color: rgba(255, 255, 255, .55); }
-  .ab .ab-quote { margin: 0; font: italic 500 clamp(19px, 2.6vw, 26px)/1.4 var(--hm-serif); color: rgba(255, 255, 255, .92); }
-  .ab .ab-quote::before { content: "\201C"; }
-  .ab .ab-quote::after { content: "\201D"; }
-  .ab .ab-fine { margin: 0; font-size: 12px; line-height: 1.7; letter-spacing: .06em; color: rgba(255, 255, 255, .45); max-width: 50ch; }
+  /* ---------- feature cards that stack ---------- */
+  .ab .stack { margin-top: 38px; }
+  .ab .sc { position: sticky; top: calc(76px + var(--i) * 16px); margin-bottom: 26px; transform-origin: 50% 0; transform: scale(var(--s, 1)); will-change: transform; }
+  .ab .sc-in { position: relative; display: grid; gap: 22px; padding: clamp(24px, 4vw, 44px); border-radius: 30px; overflow: hidden; isolation: isolate;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--text) 9%, var(--bg, #0b0c10)), color-mix(in srgb, var(--text) 3%, var(--bg, #0b0c10)));
+    border: 1px solid var(--ln); box-shadow: 0 -20px 50px -30px rgba(0, 0, 0, .6); }
+  .ab .sc-in::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(60% 80% at 100% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%); }
+  .ab .sc-in::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--bg, #0b0c10); opacity: var(--dim, 0); }
+  .ab .sc .no { font: 800 13px/1 var(--font); letter-spacing: .2em; }
+  .ab .sc h3 { margin: 12px 0 0; font: 500 clamp(30px, 5vw, 52px)/1.02 var(--serif); letter-spacing: -.035em; }
+  .ab .sc p { margin: 14px 0 0; max-width: 44ch; font-size: clamp(15px, 1.7vw, 17.5px); line-height: 1.7; color: var(--mute); }
+  .ab .fan { position: relative; height: clamp(150px, 34vw, 270px); }
+  .ab .fan img { position: absolute; bottom: 0; left: 50%; height: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .8); transform-origin: 50% 120%; transition: transform .6s var(--ease); background: #14171c; }
+  .ab .fan img:nth-child(1) { transform: translateX(calc(-50% - var(--sp, 74px))) rotate(-9deg); }
+  .ab .fan img:nth-child(2) { transform: translateX(-50%); z-index: 1; }
+  .ab .fan img:nth-child(3) { transform: translateX(calc(-50% + var(--sp, 74px))) rotate(9deg); }
+  .ab .sc:hover .fan img:nth-child(1) { transform: translateX(calc(-50% - var(--sp, 74px) - 22px)) rotate(-14deg); }
+  .ab .sc:hover .fan img:nth-child(3) { transform: translateX(calc(-50% + var(--sp, 74px) + 22px)) rotate(14deg); }
+  .ab .orb { display: grid; place-items: center; height: clamp(150px, 34vw, 270px); }
+  .ab .orb span { display: grid; place-items: center; width: 120px; height: 120px; border-radius: 34px; color: var(--on); background: var(--grad); box-shadow: 0 30px 70px -24px var(--accent); }
+  .ab .orb svg { width: 52px; height: 52px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* ---------- the end ---------- */
-  .ab .ab-theend { margin: 0; font: 500 clamp(34px, 6vw, 60px)/1 var(--hm-serif); letter-spacing: -.03em; }
-  .ab .ab-theend span { background: var(--hm-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
-  .ab .contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
-  .ab .contact .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 24px; margin: 0; border-radius: 999px; font: 700 13.5px/1 var(--font); text-decoration: none; white-space: nowrap; transition: transform .2s, filter .2s, background .2s, border-color .2s; }
-  .ab .contact .btn svg { width: 16px; height: 16px; flex: none; }
-  .ab .contact .btn:hover { transform: translateY(-1px); } .ab .contact .btn:active { transform: scale(.97); }
-  .ab .contact .btn-main { color: var(--hm-on); background: var(--hm-grad); border: 0; box-shadow: 0 18px 44px -16px color-mix(in srgb, var(--accent) 80%, transparent); }
-  .ab .contact .btn-main:hover { filter: brightness(1.06); }
-  .ab .contact .btn-soft { color: #fff; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .22); }
-  .ab .contact .btn-soft:hover { background: rgba(255, 255, 255, .14); border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+  /* ---------- fun extras: shimmer, projector beams, floating posters ---------- */
+  .ab .hw.gt, .ab .finale h2 .gt { background-image: linear-gradient(100deg, var(--accent-2, var(--accent)), var(--accent), var(--accent-2, var(--accent))); background-size: 220% 100%; }
+  .ab .hw.gt { animation: abWord 1s var(--ease) forwards, abShine 5s ease-in-out 1.4s infinite alternate; animation-delay: calc(.2s + var(--i) * .1s), 1.4s; }
+  .ab .finale h2 .gt { animation: abShine 5s ease-in-out infinite alternate; }
+  @keyframes abShine { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+  .ab .beam { position: absolute; z-index: -1; top: -45%; left: 50%; width: 150%; height: 130%; translate: -50% 0; pointer-events: none; opacity: .55; transform-origin: 50% 0; animation: abSweep 11s ease-in-out infinite alternate;
+    background: conic-gradient(from 180deg at 50% 0%, transparent 0deg, color-mix(in srgb, var(--accent) 20%, transparent) 11deg, transparent 24deg, transparent 336deg, color-mix(in srgb, var(--accent-2, var(--accent)) 18%, transparent) 349deg, transparent 360deg); }
+  @keyframes abSweep { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+  .ab .fan img { animation: abBob 6s ease-in-out infinite; }
+  .ab .fan img:nth-child(2) { animation-delay: -2s; } .ab .fan img:nth-child(3) { animation-delay: -4s; }
+  @keyframes abBob { 50% { translate: 0 -9px; } }
+  .ab.js .eyebrow::before { width: 0; transition: width .9s var(--ease) .15s; }
+  .ab.js .eyebrow.in::before { width: 22px; }
 
-  /* floating pause control, only while the credits are rolling */
-  .ab .ab-ctl { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 60; display: none; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 999px; cursor: pointer;
-    font: 700 13px/1 var(--font); color: #fff; background: rgba(10, 12, 16, .86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transform: translateX(-50%); box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .9); }
-  .ab .ab-ctl.on { display: inline-flex; }
-  .ab .ab-ctl svg { width: 14px; height: 14px; fill: currentColor; }
+  /* ---------- founder ---------- */
+  .ab .fd { --text: #fff; --mute: rgba(255, 255, 255, .76); --ln: rgba(255, 255, 255, .13); --card: rgba(255, 255, 255, .06); --bg: #07080c;
+    position: relative; isolation: isolate; overflow: hidden; color: #fff; padding: clamp(56px, 8vw, 100px) clamp(18px, 4vw, 56px) clamp(44px, 6vw, 80px); border-radius: clamp(22px, 3vw, 34px);
+    background: radial-gradient(70% 55% at 88% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%), radial-gradient(60% 50% at 0% 100%, color-mix(in srgb, var(--accent-2, var(--accent)) 16%, transparent), transparent 70%), linear-gradient(180deg, #0b0c11, #050608);
+    border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 60px 120px -70px color-mix(in srgb, var(--accent) 70%, transparent); }
+  .ab .fd::before, .ab .fd::after { content: ""; position: absolute; left: 0; right: 0; z-index: 1; height: 9px; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .16) 0 12px, transparent 12px 26px); -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .ab .fd::before { top: 14px; } .ab .fd::after { bottom: 14px; }
+  .ab .fglow { position: absolute; z-index: -1; left: 0; top: 0; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 20%, transparent), transparent); transform: translate3d(var(--gx, 50%), var(--gy, 50%), 0); }
+  .ab .fd:hover .fglow { opacity: 1; }
+  .ab .billing { margin-top: 26px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .ab .billing-t { display: flex; gap: 10px; width: max-content; animation: abRun 36s linear infinite reverse; }
+  .ab .billing-t span { white-space: nowrap; padding: 9px 16px; border-radius: 999px; font: 600 12.5px/1 var(--font); letter-spacing: .04em; color: var(--mute); border: 1px solid var(--ln); background: var(--card); }
+  .ab .founder { display: grid; gap: clamp(30px, 5vw, 64px); margin-top: 38px; }
+  .ab .notes { border-radius: 22px; overflow: hidden; border: 1px solid var(--ln); background: color-mix(in srgb, var(--text) 4%, var(--bg, #0b0c10)); font-family: var(--mono); box-shadow: 0 40px 80px -50px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .ab .notes-h { display: flex; align-items: center; gap: 8px; padding: 13px 16px; border-bottom: 1px solid var(--ln); font-size: 12px; color: var(--mute); }
+  .ab .notes-h i { width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--text) 22%, transparent); }
+  .ab .notes-h i:first-child { background: #ff5f57; } .ab .notes-h i:nth-child(2) { background: #febc2e; } .ab .notes-h i:nth-child(3) { background: #28c840; }
+  .ab .notes-h span { margin-left: 8px; }
+  .ab .notes-b { padding: 6px 18px 18px; }
+  .ab .notes h3 { margin: 16px 0 4px; font: 700 clamp(18px, 2.6vw, 21px)/1.3 var(--mono); letter-spacing: -.01em; }
+  .ab .notes h3 em { font-style: normal; font-weight: 600; font-size: 12px; padding: 3px 8px; margin-left: 8px; border-radius: 6px; color: var(--on); background: var(--grad); vertical-align: middle; }
+  .ab .notes dl { margin: 10px 0 0; display: grid; }
+  .ab .notes dl div { display: grid; grid-template-columns: 104px 1fr; gap: 12px; padding: 11px 0; border-bottom: 1px dashed var(--ln); font-size: 13px; line-height: 1.5; }
+  .ab .notes dt { color: var(--mute); }
+  .ab .notes dd { margin: 0; font-weight: 600; }
+  .ab .notes dd small { display: inline-block; margin-left: 4px; font-weight: 500; color: var(--mute); }
+  .ab .notes .warn { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; color: #ffb454; background: color-mix(in srgb, #ffb454 14%, transparent); border: 1px solid color-mix(in srgb, #ffb454 40%, transparent); }
+  .ab .meter { display: block; height: 5px; margin-top: 8px; border-radius: 5px; background: var(--ln); overflow: hidden; }
+  .ab .meter i { display: block; height: 100%; width: var(--v); border-radius: 5px; background: linear-gradient(90deg, #ffb454, #ff4d6d); transition: width 1.5s var(--ease) .5s; }
+  .ab .meter.ok i { background: var(--grad); }
+  .ab.js .notes-wrap:not(.in) .meter i { width: 0; }
+  .ab .glitch { display: inline-block; animation: abGlitch 3.2s steps(1) infinite; }
+  @keyframes abGlitch { 0%, 91%, 100% { transform: none; text-shadow: none; } 93% { transform: translateX(-2px); text-shadow: 2px 0 #ff4d6d, -2px 0 #2dd4bf; } 95% { transform: translateX(2px); text-shadow: -2px 0 #ff4d6d, 2px 0 #2dd4bf; } 97% { transform: translateX(-1px); text-shadow: 1px 0 #ff4d6d; } }
+  .ab.js .notes dl div { opacity: 0; transform: translateX(-14px); transition: opacity .6s ease, transform .6s var(--ease); transition-delay: calc(var(--r, 0) * .09s + .25s); }
+  .ab.js .notes-wrap.in dl div { opacity: 1; transform: none; }
+  .ab .notes .known { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; font-size: 12.5px; line-height: 1.6; color: var(--mute); background: var(--card); }
+  .ab .notes .known b { color: var(--text); }
+  .ab .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; font-family: var(--font); }
+  .ab .links .btn { flex: 1 1 150px; min-height: 46px; }
+  .ab .letter .quote { margin: 0 0 26px; font: italic 500 clamp(26px, 4vw, 42px)/1.15 var(--serif); letter-spacing: -.025em; text-wrap: balance; }
+  .ab .letter p { margin: 0 0 18px; max-width: 58ch; font-size: clamp(16px, 1.8vw, 18px); line-height: 1.8; color: var(--mute); }
+  .ab .letter p strong { color: var(--text); font-weight: 600; }
+  .ab .letter .sig { margin-top: 28px; display: grid; gap: 4px; }
+  .ab .sig b { font: italic 500 clamp(32px, 5vw, 44px)/1 var(--serif); letter-spacing: -.02em; }
+  .ab .sig span { font-size: 13px; color: var(--mute); }
 
-  /* scroll reveal (content stays visible without JS or with reduced motion) */
-  .ab.js .ab-r { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
-  .ab.js .ab-r.in { opacity: 1; transform: none; }
+  /* journey */
+  .ab .tl { position: relative; display: grid; margin: 56px 0 0; padding: 0; list-style: none; }
+  .ab .tl::before, .ab .tl .fill { content: ""; position: absolute; left: 11px; top: 6px; width: 2px; border-radius: 2px; }
+  .ab .tl::before { bottom: 6px; background: var(--ln); }
+  .ab .tl .fill { height: var(--fill, 0%); max-height: calc(100% - 12px); background: var(--grad); }
+  .ab .tl li { position: relative; padding: 0 0 30px 44px; }
+  .ab .tl li:last-child { padding-bottom: 0; }
+  .ab .tl li::before { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg, #0b0c10); border: 2px solid var(--ln); transition: .4s; }
+  .ab .tl li.on::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .ab .tl h4 { margin: 0; font: 600 18px/1.3 var(--font); }
+  .ab .tl p { margin: 6px 0 0; max-width: 54ch; font-size: 15px; line-height: 1.65; color: var(--mute); }
 
+  /* ---------- charter (principles) ---------- */
+  .ab .ch { margin-top: 36px; border-top: 1px solid var(--ln); counter-reset: c; }
+  .ab .cp { --mx: 50%; --my: 0%; position: relative; display: grid; gap: 18px; margin-inline: -16px; padding: 30px 16px; border-bottom: 1px solid var(--ln); border-radius: 22px; counter-increment: c; isolation: isolate; transition: background .3s; }
+  .ab .cp::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; opacity: 0; transition: opacity .35s; background: radial-gradient(420px circle at var(--mx) var(--my), color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%); }
+  .ab .cp:hover::before { opacity: 1; }
+  .ab .cp .n::before { content: "0" counter(c); font: 800 13px/1 var(--font); letter-spacing: .2em; background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .ab .cp h3 { margin: 10px 0 0; max-width: 16ch; font: 500 clamp(26px, 3.8vw, 40px)/1.08 var(--serif); letter-spacing: -.03em; text-wrap: balance; }
+  .ab .cp .st { margin: 12px 0 0; max-width: 46ch; font-size: 15.5px; line-height: 1.7; color: var(--mute); }
+  .ab .dd { display: grid; gap: 10px; align-content: start; }
+  .ab .dd p { position: relative; margin: 0; padding: 14px 16px 14px 46px; border-radius: 14px; font-size: 14.5px; line-height: 1.55; background: var(--card); border: 1px solid var(--ln); }
+  .ab .dd p b { display: block; margin-bottom: 3px; font: 700 10.5px/1 var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+  .ab .dd p::before { position: absolute; left: 14px; top: 13px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 800 12px/1 var(--font); }
+  .ab .dd .y::before { content: "\2713"; color: var(--on); background: var(--grad); }
+  .ab .dd .x::before { content: "\2715"; color: var(--text); background: color-mix(in srgb, var(--text) 14%, transparent); }
+  .ab .dd .x { color: var(--mute); }
+
+  /* ---------- finale ---------- */
+  .ab .finale { --text: #fff; --mute: rgba(255, 255, 255, .78); position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: center; gap: 20px; margin-top: clamp(84px, 12vw, 160px); padding: clamp(64px, 10vw, 130px) clamp(18px, 5vw, 56px); border-radius: clamp(22px, 3vw, 34px); text-align: center; color: #fff;
+    background: radial-gradient(60% 80% at 50% 0%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 70%), linear-gradient(180deg, #08090d, #050608); border: 1px solid rgba(255, 255, 255, .08); }
+  .ab .finale h2 { margin: 0; max-width: 14ch; font: 500 clamp(38px, 7.4vw, 88px)/1 var(--serif); letter-spacing: -.045em; text-wrap: balance; }
+  .ab .finale .lead { margin: 0; }
+  .ab .finale small { max-width: 52ch; font-size: 12.5px; line-height: 1.6; letter-spacing: .04em; color: rgba(255, 255, 255, .5); }
+
+  /* reveal */
+  .ab.js .rv { opacity: 0; transform: translateY(30px); filter: blur(6px); transition: opacity .9s ease, transform .9s var(--ease), filter .9s ease; transition-delay: var(--dl, 0s); }
+  .ab.js .rv.in { opacity: 1; transform: none; filter: none; }
+
+  @media (min-width: 760px) {
+    .ab .sc-in { grid-template-columns: 1.1fr .9fr; align-items: center; min-height: 360px; }
+    .ab .cp { grid-template-columns: 56px minmax(0, 1.15fr) minmax(0, 1fr); gap: 30px; padding: 40px 22px; margin-inline: -22px; }
+    .ab .cp .n { padding-top: 6px; }
+    .ab .cp .body { grid-column: 2; } .ab .cp .dd { grid-column: 3; }
+    .ab .cp h3 { margin-top: 0; }
+  }
+  @media (min-width: 960px) {
+    .ab .founder { grid-template-columns: minmax(320px, 400px) 1fr; align-items: start; }
+    .ab .notes-wrap { position: sticky; top: 96px; }
+  }
   @media (max-width: 640px) {
-    .ab .ab-shell { max-width: calc(100% - 24px); }
-    .ab .ab-hero { min-height: 0; margin-top: 6px; border-radius: 22px; }
-    .ab .ab-aurora { animation-duration: 24s; }
-    .ab .ab-wall { gap: 8px; opacity: .26; } .ab .ab-row { gap: 8px; }
-    .ab .ab-title { padding: 44px 18px 40px; gap: 10px; }
-    .ab .ab-logo { font-size: clamp(40px, 13vw, 56px); }
-    .ab .ab-go { width: 100%; max-width: 280px; }
-    .ab .ab-roll { margin-top: 10px; border-radius: 22px; padding: 52px 16px 44px; }
-    .ab .ab-label::before, .ab .ab-label::after { width: 18px; }
-    .ab .ab-star { padding: 22px 14px; border-radius: 18px; }
-    .ab .ab-avatar { width: 72px; height: 72px; font-size: 32px; }
-    .ab .contact { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
-    .ab .contact .btn { width: 100%; }
+    .ab .wrap { max-width: calc(100% - 24px); }
+    .ab .hero { min-height: 0; border-radius: 22px; }
+    .ab .wall { gap: 8px; opacity: .3; } .ab .row { gap: 8px; }
+    .ab .hero-in { padding: 64px 16px 80px; }
+    .ab .cta { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+    .ab .sc { --sp: 52px; top: calc(64px + var(--i) * 10px); }
+    .ab .sc-in { border-radius: 24px; }
+    .ab .finale { border-radius: 22px; }
+    .ab .notes dl div { grid-template-columns: 88px 1fr; gap: 10px; }
+    .ab .cp { margin-inline: -12px; padding-inline: 12px; }
   }
-  @media (min-width: 900px) {
-    .ab .ab-hero { margin-top: 14px; }
-    .ab .ab-roll { margin-top: 18px; }
-    .ab .ab-cast { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; text-align: left; }
-  }
-  @media (hover: none) { .ab .ab-go:hover, .ab .contact .btn:hover { transform: none; } }
+  @media (hover: none) { .ab .btn:hover { transform: none; } .ab .glow { display: none; } .ab .cp::before { display: none; } }
   @media (prefers-reduced-motion: reduce) {
-    .ab .ab-row, .ab .ab-aurora { animation: none !important; }
-    .ab.js .ab-r { opacity: 1; transform: none; transition: none; }
-    .ab .ab-go, .ab .ab-ctl { display: none !important; }
+    .ab .row, .ab .aurora, .ab .ticker-t, .ab .chip i, .ab .scrollcue::after { animation: none !important; }
+    .ab .hw, .ab .up, .ab .wall { animation: none; opacity: 1; transform: none; filter: none; }
+    .ab .hw.gt, .ab .finale h2 .gt, .ab .beam, .ab .fan img, .ab .glitch, .ab .billing-t { animation: none !important; }
+    .ab.js .notes dl div { opacity: 1; transform: none; transition: none; }
+    .ab .wall { opacity: .36; transform: rotate(-7deg); }
+    .ab.js .rv { opacity: 1; transform: none; filter: none; transition: none; }
+    .ab .scrub .w { opacity: 1; }
+    .ab .sc { position: relative; top: 0; transform: none; }
   }
 </style>
 
-<main class="page ab">
-  <div class="ab-shell">
+<div class="ab-bar" id="ab-bar" aria-hidden="true"></div>
+<nav class="ab-dots" id="ab-dots" aria-label="Page sections">
+  <a href="#top"><span>Intro</span></a><a href="#story"><span>Story</span></a><a href="#inside"><span>What's inside</span></a><a href="#founder"><span>The founder</span></a><a href="#principles"><span>Principles</span></a><a href="#end"><span>Say hello</span></a>
+</nav>
 
-    <!-- ============ TITLE CARD ============ -->
-    <section class="ab-hero" id="ab-hero">
-      <div class="ab-aurora" aria-hidden="true"></div>
-      <% if (favorites.length) { %>
-        <div class="ab-wall" aria-hidden="true">
-          <div class="ab-row" style="--d:90s"><% [...favorites, ...favorites].forEach((f) => { %><img src="<%= f.poster %>" alt="" loading="lazy" decoding="async" draggable="false"><% }) %></div>
-          <div class="ab-row" style="--d:110s;--dir:reverse"><% [...favorites, ...favorites].reverse().forEach((f) => { %><img src="<%= f.poster %>" alt="" loading="lazy" decoding="async" draggable="false"><% }) %></div>
+<main class="page ab" id="top">
+  <div class="wrap">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="ab-hero">
+      <div class="aurora" aria-hidden="true"></div>
+      <% if (shelf.length) { %>
+        <div class="wall" id="wall" aria-hidden="true">
+          <div class="row" style="--d:90s"><% [...shelf, ...shelf].forEach((f) => { %><img src="<%= f.poster %>" alt="" loading="lazy" decoding="async" draggable="false"><% }) %></div>
+          <div class="row" style="--d:110s;--dir:reverse"><% [...shelf, ...shelf].reverse().forEach((f) => { %><img src="<%= f.poster %>" alt="" loading="lazy" decoding="async" draggable="false"><% }) %></div>
         </div>
       <% } %>
-      <div class="ab-shade" aria-hidden="true"></div>
-      <div class="ab-title">
-        <span class="ab-chip"><i></i>A KravN documentary</span>
-        <p class="ab-pre">The making of</p>
-        <h1 class="ab-logo" data-egg="logo" aria-label="KravN">Krav<span>N</span></h1>
-        <p class="ab-tag">Watch it. Love it. Talk about it.</p>
-        <button type="button" class="ab-go" data-roll><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Roll the credits</button>
-        <p class="ab-hint">or just scroll, your call</p>
+      <div class="shade" aria-hidden="true"></div>
+      <div class="glow" id="glow" aria-hidden="true"></div>
+      <div class="beam" aria-hidden="true"></div>
+      <div class="hero-in" id="hero-in">
+        <span class="chip up" style="--d:.05s"><i></i>Independent · Built with care</span>
+        <h1 aria-label="Great stories deserve great conversations."><% heroWords.forEach((w, i) => { %><span class="hw<%= w.hl ? ' gt' : '' %>" style="--i:<%= i %>" aria-hidden="true"><%= w.t %></span> <% }) %></h1>
+        <p class="lead up" style="--d:.85s">KravN is a home for people who love movies and shows. Discover what to watch, share what you really think, and meet others who feel the same way about that ending.</p>
+        <div class="cta up" style="--d:1.05s">
+          <a class="btn btn-main" data-mag href="/">Start exploring <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-soft" href="#founder">Meet the founder</a>
+        </div>
+      </div>
+      <span class="scrollcue" aria-hidden="true"></span>
+    </section>
+
+    <div class="ticker" id="ticker" aria-hidden="true">
+      <div class="ticker-t">
+        <% for (let i = 0; i < 2; i++) { %><span>Discover</span><span>Review</span><span>Theorise</span><span>Binge</span><span>Debate</span><span>Curate</span><span>Rewatch</span><span>Recommend</span><% } %>
+      </div>
+    </div>
+
+    <!-- ============ STORY ============ -->
+    <section class="blk" id="story">
+      <span class="eyebrow rv">The story</span>
+      <p class="scrub" data-scrub>The credits roll. Your mind is racing. You <i class="hl">need</i> to talk about that ending, and nobody is around to listen.</p>
+      <p class="scrub" data-scrub>So you scroll, and scroll, and end up rewatching an old favourite. <i class="hl">That was the moment KravN began.</i></p>
+      <p class="scrub" data-scrub>A home for everyone who loves movies and shows <i class="hl">a little too much.</i> You belong here.</p>
+    </section>
+
+    <!-- ============ WHAT'S INSIDE ============ -->
+    <section class="blk" id="inside">
+      <span class="eyebrow rv">What's inside</span>
+      <h2 class="h rv">Made for the whole movie night, not just the picking.</h2>
+      <div class="stack" id="stack">
+        <% cards.forEach((c, i) => { const ps = pick(i, 3); %>
+          <article class="sc" style="--i:<%= i %>">
+            <div class="sc-in rv">
+              <div>
+                <span class="no gt">0<%= i + 1 %></span>
+                <h3><%= c[0] %></h3>
+                <p><%= c[1] %></p>
+              </div>
+              <% if (ps.length) { %>
+                <div class="fan" aria-hidden="true"><% ps.forEach((f) => { %><img src="<%= f.poster %>" alt="" loading="lazy" decoding="async" draggable="false"><% }) %></div>
+              <% } else { %>
+                <div class="orb" aria-hidden="true"><span><svg viewBox="0 0 24 24"><%- c[2] %></svg></span></div>
+              <% } %>
+            </div>
+          </article>
+        <% }) %>
       </div>
     </section>
 
-    <!-- ============ THE CREDITS ============ -->
-    <div class="ab-roll" id="ab-roll">
-
-      <!-- scene one -->
-      <section class="ab-scene">
-        <span class="ab-label ab-r">Scene one · The problem</span>
-        <p class="ab-beat ab-r">Picture this.</p>
-        <p class="ab-beat ab-r">The credits are rolling. Your brain is on fire. You <em>need</em> to talk about that ending, right now.</p>
-        <p class="ab-beat ab-beat--soft ab-r">But everyone around you is asleep. Or worse, hasn't seen it.</p>
-        <p class="ab-beat ab-r">So you open a streaming app, scroll for 45 minutes, and rewatch the same comfort show. Again.</p>
-        <p class="ab-beat ab-r"><b>Yeah. That's the origin story.</b></p>
-      </section>
-
-      <!-- scene two -->
-      <section class="ab-scene">
-        <span class="ab-label ab-r">Scene two · The idea</span>
-        <p class="ab-beat ab-r">Somewhere between rewatch number three and a very long scroll, one thought showed up: what if there was a place for people who love movies a little too much?</p>
-        <p class="ab-beat ab-beat--soft ab-r">Binge-watchers. Plot-twist hunters. People who take fictional characters way more seriously than they should.</p>
-        <p class="ab-beat ab-r"><b>No judgement. I'm one of you.</b></p>
-      </section>
-
-      <!-- scene three -->
-      <section class="ab-scene">
-        <span class="ab-label ab-r">Scene three · What's on screen</span>
-        <p class="ab-beat ab-r">So here's what's playing:</p>
-        <ul class="ab-pairs">
-          <li class="ab-r"><b>Discover</b><span>Trending titles, upcoming releases, genres and trailers in one place. Less time deciding, more time watching.</span></li>
-          <li class="ab-r"><b>Connect</b><span>Post reviews, theories and your most unpopular opinions. Follow people, peek at their taste, and finally find someone who agrees your favourite movie is underrated.</span></li>
-          <li class="ab-r"><b>KravN Curate</b><span>For when the endless scrolling wins. Hand-picked collections that surface movies and shows you'd have totally missed.</span></li>
-          <li class="ab-r"><b>KravN Wrapped</b><span>Your year in movies, in numbers. Also a gentle reminder of how many hours you gave to people who don't actually exist. Worth it.</span></li>
-          <li class="ab-r"><b>Your space</b><span>Build your profile, save your favourites and set up your movie identity. Let your taste do the talking.</span></li>
-        </ul>
-      </section>
-
-      <!-- scene four: the founder -->
-      <section class="ab-scene">
-        <span class="ab-label ab-r">Scene four · The director</span>
-        <p class="ab-beat ab-r">And now, a few words about the guy behind all this.</p>
-
-        <div class="ab-star ab-r">
-          <span class="ab-avatar" aria-hidden="true">S</span>
-          <span class="ab-starring">Starring</span>
-          <h2 class="ab-name">Sahaj Jain</h2>
-          <span class="ab-role">as "The Guy Building This Whole Thing"</span>
-          <ul class="ab-cast" aria-label="Credits">
-            <li><b>Written by</b><span>Sahaj Jain</span></li>
-            <li><b>Directed by</b><span>Sahaj Jain</span></li>
-            <li><b>Produced by</b><span>Sahaj Jain <small>(budget: none)</small></span></li>
-            <li><b>Tested by</b><span>Sahaj Jain <small>(badly)</small></span></li>
-            <li><b>Customer support</b><span>Sahaj Jain <small>(very friendly)</small></span></li>
-            <li><b>Employment status</b><span>Unemployed <small>(sequel pending)</small></span></li>
-          </ul>
+    <!-- ============ FOUNDER ============ -->
+    <section class="blk" id="founder">
+     <div class="fd" id="fd">
+      <div class="beam" aria-hidden="true"></div>
+      <div class="fglow" id="fglow" aria-hidden="true"></div>
+      <span class="eyebrow rv">Meet the founder</span>
+      <h2 class="h rv">The person behind KravN.</h2>
+      <div class="billing" aria-hidden="true">
+        <div class="billing-t"><% for (let i = 0; i < 2; i++) { %><span>Rated S for short-tempered</span><span>Genre: over-engineered</span><span>Budget: none</span><span>Runtime: ongoing</span><span>Status: unemployed</span><span>Cast: one person</span><span>Sequel: pending</span><% } %></div>
+      </div>
+      <div class="founder">
+        <div class="notes-wrap rv">
+          <aside class="notes" aria-label="Founder release notes">
+            <div class="notes-h"><i></i><i></i><i></i><span>founder.release-notes</span></div>
+            <div class="notes-b">
+              <h3><%= FOUNDER_NAME %><em>v1.0 stable-ish</em></h3>
+              <dl>
+                <div style="--r:0"><dt>Role</dt><dd>Founder, developer, tester, support</dd></div>
+                <div style="--r:1"><dt>Employment</dt><dd><span class="warn">Unemployed</span><small>(patch in progress)</small></dd></div>
+                <div style="--r:2"><dt>Temper</dt><dd>Short<small>(fuse: negligible)</small><span class="meter"><i style="--v:94%"></i></span></dd></div>
+                <div style="--r:3"><dt>Sleep</dt><dd>Deprecated<span class="meter ok"><i style="--v:9%"></i></span></dd></div>
+                <div style="--r:4"><dt>Patience</dt><dd><span class="glitch">undefined</span><span class="meter ok"><i style="--v:0%"></i></span></dd></div>
+                <div style="--r:5"><dt>Fuel</dt><dd>Movies, snacks, &ldquo;one more episode&rdquo;</dd></div>
+              </dl>
+              <p class="known"><b>Known issue:</b> says &ldquo;just one more episode&rdquo; every night. Has never once been true.</p>
+              <div class="links">
+                <a class="btn btn-main" href="mailto:jainsahaj167@gmail.com"><%- include('partials/icon', { n: 'mail' }) %> Say hello</a>
+                <a class="btn btn-soft" href="https://www.instagram.com/kravn.in" target="_blank" rel="noopener noreferrer">@kravn.in <%- include('partials/icon', { n: 'ext' }) %></a>
+              </div>
+            </div>
+          </aside>
         </div>
 
-        <p class="ab-beat ab-r">Hey, I'm Sahaj. CS student, developer, movie nerd.</p>
-        <p class="ab-beat ab-r">And as of right now, <b>still unemployed. lol.</b></p>
-        <p class="ab-beat ab-beat--soft ab-r">So KravN is my very over-engineered way of saying: look, I can build things.</p>
-        <p class="ab-beat ab-r">It started with one question: why not build something of my own?</p>
-        <p class="ab-beat ab-beat--soft ab-r">A side project at first. Then it just kept growing, like a plot with no editor. I've spent countless hours building it, breaking it, fixing it, breaking it again, and quietly questioning my life choices in between.</p>
-        <p class="ab-beat ab-r">Yes, all of it. Yes, by myself. <em>No, I'm not okay, thanks for asking.</em></p>
-      </section>
-
-      <!-- scene five -->
-      <section class="ab-scene">
-        <span class="ab-label ab-r">Scene five · What's next</span>
-        <p class="ab-beat ab-r">KravN is independently built and changing all the time, with a long list of ideas waiting their turn.</p>
-        <p class="ab-quote ab-r">It's a work in progress, just like its creator.</p>
-        <p class="ab-beat ab-beat--soft ab-r">The mission is simple: make finding and talking about movies and shows way more fun. So go explore, find something good, post your thoughts, and maybe recommend a hidden gem or two. I read what you write, I promise.</p>
-        <p class="ab-fine ab-r">No movies were harmed in the making of this platform. Several weekends were.</p>
-      </section>
-
-      <!-- the end -->
-      <section class="ab-scene">
-        <h2 class="ab-theend ab-r">The <span>End</span>?</h2>
-        <p class="ab-beat ab-beat--soft ab-r"><strong>Post-credits scene:</strong> go watch something. We'll be here when you need to talk about it.</p>
-        <div class="contact ab-r">
-          <a class="btn btn-main" href="mailto:jainsahaj167@gmail.com"><%- include('partials/icon', { n: 'mail' }) %> Say hello</a>
-          <a class="btn btn-soft" href="https://www.instagram.com/kravn.in" target="_blank" rel="noopener noreferrer">@kravn.in <%- include('partials/icon', { n: 'ext' }) %></a>
+        <div class="letter rv">
+          <p class="quote">Build the thing you wish already existed.</p>
+          <p>I'm <strong><%= FOUNDER_NAME %></strong>: developer, movie lover, and the entire company behind KravN. Designer, engineer, tester, customer support, all me. HR is also me, which is awkward, because I'm currently unemployed. (Fix in progress. See the card.)</p>
+          <p>KravN started with a simple frustration. After a great film there was never anywhere to talk about it, only more places to scroll. I wanted a space that felt like the conversation after the credits, so I started building one.</p>
+          <p>What began as a side project grew into a full platform: discovery, reviews, profiles, curated collections and yearly recaps. Every feature was built, broken, fixed and broken again by one person with a short temper, which is exactly why bugs here don't survive long.</p>
+          <p>I'm still building, still learning, and I read every post. If you have an idea, spot a bug, or know a film I should watch next, tell me. If you're hiring, my inbox is open. If you're a bug, I'm already on my way.</p>
+          <div class="sig"><b><%= FOUNDER_NAME %></b><span>Founder, KravN</span></div>
         </div>
-      </section>
+      </div>
 
-    </div>
+      <ol class="tl" id="tl">
+        <span class="fill" aria-hidden="true"></span>
+        <li><h4>The spark</h4><p>One more great ending with nobody to talk to, and a simple question: why not build the place myself?</p></li>
+        <li><h4>The first version</h4><p>A small side project, built after hours for the love of it.</p></li>
+        <li><h4>It kept growing</h4><p>Reviews, profiles, Curate and Wrapped followed, one feature at a time.</p></li>
+        <li><h4>Today</h4><p>Independent, improving every week, and shaped by the people who use it.</p></li>
+      </ol>
+     </div>
+    </section>
+
+    <!-- ============ PRINCIPLES ============ -->
+    <section class="blk" id="principles">
+      <span class="eyebrow rv">The KravN charter</span>
+      <h2 class="h rv">Six promises we build by.</h2>
+      <p class="lead rv">Short enough to remember, serious enough to hold me to.</p>
+      <div class="ch">
+        <% charter.forEach((c, i) => { %>
+          <article class="cp rv">
+            <span class="n" aria-hidden="true"></span>
+            <div class="body"><h3><%= c[0] %></h3><p class="st"><%= c[1] %></p></div>
+            <div class="dd">
+              <p class="y"><b>We will</b><%= c[2] %></p>
+              <p class="x"><b>We won't</b><%= c[3] %></p>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </section>
+
+    <!-- ============ FINALE ============ -->
+    <section class="finale rv" id="end">
+      <div class="beam" aria-hidden="true"></div>
+      <span class="chip"><i></i>Post-credits scene</span>
+      <h2>Go watch something. <span class="gt">Then come tell us.</span></h2>
+      <p class="lead">Find something good, share what you think, and recommend a hidden gem or two. I read what you write.</p>
+      <div class="cta">
+        <a class="btn btn-main" data-mag href="/">Start exploring</a>
+        <a class="btn btn-soft" href="mailto:jainsahaj167@gmail.com"><%- include('partials/icon', { n: 'mail' }) %> Say hello</a>
+        <a class="btn btn-soft" href="https://www.instagram.com/kravn.in" target="_blank" rel="noopener noreferrer">@kravn.in <%- include('partials/icon', { n: 'ext' }) %></a>
+      </div>
+      <small>No movies were harmed in the making of this platform. Several weekends were.</small>
+    </section>
+
   </div>
-
-  <button type="button" class="ab-ctl" data-roll-ctl aria-label="Pause the credits"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>Pause</span></button>
 </main>
 
 <script>
-  /* Theme helper (looks only): readable text colour (--pf-on) on buttons filled with the theme accent. Same helper as the home page. */
+  /* Theme helper (looks only): readable text colour (--pf-on) on accent-filled buttons. */
   (function () {
     var root = document.documentElement;
     function rgbOf(v) {
@@ -261,73 +447,116 @@
 </script>
 
 <script>
-  /* Credits: lines rise in as they scroll into view, and "Roll the credits" scrolls the page slowly.
-     Any touch, wheel, key or click on the page stops the roll, so you are always in control. */
-  (function () {
-    var page = document.querySelector('.ab');
-    if (!page) return;
-    var calm = false;
-    try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+(function () {
+  var page = document.querySelector('.ab'); if (!page) return;
+  var $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var calm = false, touch = false;
+  try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; touch = matchMedia('(hover: none)').matches; } catch (e) {}
 
-    /* pause hero motion while it is off screen */
-    var hero = document.getElementById('ab-hero');
-    if (hero && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (en) { hero.classList.toggle('is-off', !en[0].isIntersecting); }, { threshold: 0 }).observe(hero);
-    }
+  /* reveal on scroll; pause looping animations while off screen */
+  var hero = $('#ab-hero'), ticker = $('#ticker');
+  if ('IntersectionObserver' in window) {
+    var offscreen = new IntersectionObserver(function (en) { en.forEach(function (e) { e.target.classList.toggle('is-off', !e.isIntersecting); }); }, { threshold: 0 });
+    if (hero) offscreen.observe(hero); if (ticker) offscreen.observe(ticker);
+  }
+  if (!calm && 'IntersectionObserver' in window) {
+    page.classList.add('js');
+    var io = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .1, rootMargin: '0px 0px -6% 0px' });
+    $$('.rv').forEach(function (el) { io.observe(el); });
+  }
 
-    /* reveal on scroll */
-    var items = page.querySelectorAll('.ab-r');
-    if (!calm && 'IntersectionObserver' in window) {
-      page.classList.add('js');
-      var io = new IntersectionObserver(function (en) {
-        en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-      }, { threshold: .15, rootMargin: '0px 0px -8% 0px' });
-      items.forEach(function (el) { io.observe(el); });
-    }
-
-    /* auto-roll */
-    if (calm) return;
-    var goBtn = page.querySelector('[data-roll]'), ctl = page.querySelector('[data-roll-ctl]'), roll = document.getElementById('ab-roll');
-    if (!goBtn || !ctl || !roll) return;
-    var rolling = false, raf = 0, last = 0, y = 0, SPEED = 42; /* pixels per second */
-
-    function step(t) {
-      if (!rolling) return;
-      var dt = Math.min(64, t - last) / 1000; last = t;
-      y += SPEED * dt;
-      var max = document.documentElement.scrollHeight - innerHeight;
-      if (y >= max - 1) { window.scrollTo({ top: max, behavior: 'instant' }); stop(); return; }
-      window.scrollTo({ top: y, behavior: 'instant' });
-      raf = requestAnimationFrame(step);
-    }
-    function begin() {
-      if (!rolling) return;
-      y = scrollY; last = performance.now();
-      raf = requestAnimationFrame(step);
-    }
-    function start() {
-      if (rolling) return;
-      rolling = true; ctl.classList.add('on');
-      var r = roll.getBoundingClientRect();
-      if (r.top > innerHeight * .5) {
-        /* glide to the first scene, then start rolling from there */
-        window.scrollTo({ top: scrollY + r.top - 70, behavior: 'smooth' });
-        setTimeout(begin, 900);
-      } else { begin(); }
-    }
-    function stop() { rolling = false; cancelAnimationFrame(raf); ctl.classList.remove('on'); }
-
-    goBtn.addEventListener('click', function () { start(); });
-    ctl.addEventListener('click', stop);
-    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) {
-      window.addEventListener(ev, function (e) {
-        if (!rolling) return;
-        if (e.target && e.target.closest && e.target.closest('[data-roll-ctl]')) return;
-        stop();
-      }, { passive: true });
+  /* desktop pointer effects: hero glow + parallax, magnetic buttons, charter spotlight */
+  var glow = $('#glow'), wall = $('#wall');
+  if (hero && !touch && !calm) {
+    hero.addEventListener('pointermove', function (e) {
+      var r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (glow) { glow.style.setProperty('--gx', x + 'px'); glow.style.setProperty('--gy', y + 'px'); }
+      if (wall) { wall.style.setProperty('--px', ((x / r.width - .5) * -34) + 'px'); wall.style.setProperty('--py', ((y / r.height - .5) * -22) + 'px'); }
     });
-    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
-  })();
+    $$('[data-mag]').forEach(function (b) {
+      b.addEventListener('pointermove', function (e) { var r = b.getBoundingClientRect(); b.style.setProperty('--tx', ((e.clientX - r.left - r.width / 2) * .18) + 'px'); b.style.setProperty('--ty', ((e.clientY - r.top - r.height / 2) * .3) + 'px'); });
+      b.addEventListener('pointerleave', function () { b.style.setProperty('--tx', '0px'); b.style.setProperty('--ty', '0px'); });
+    });
+    $$('.cp').forEach(function (c) {
+      c.addEventListener('pointermove', function (e) { var r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
+    });
+  }
+
+  /* founder panel: cursor glow (desktop only) */
+  var fd = $('#fd'), fg = $('#fglow');
+  if (fd && fg && !touch && !calm) {
+    fd.addEventListener('pointermove', function (e) { var r = fd.getBoundingClientRect(); fg.style.setProperty('--gx', (e.clientX - r.left) + 'px'); fg.style.setProperty('--gy', (e.clientY - r.top) + 'px'); });
+  }
+
+  /* story: wrap words so they light up with scroll */
+  var scrubs = $$('[data-scrub]').map(function (p) {
+    var out = [];
+    (function walk(node, hl) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          n.nodeValue.split(/(\s+)/).forEach(function (t) {
+            if (!t) return;
+            if (/^\s+$/.test(t)) frag.appendChild(document.createTextNode(t));
+            else { var s = document.createElement('span'); s.className = 'w' + (hl ? ' hl' : ''); s.textContent = t; frag.appendChild(s); out.push(s); }
+          });
+          node.replaceChild(frag, n);
+        } else if (n.nodeType === 1) {
+          var isHl = n.classList.contains('hl'); walk(n, isHl || hl);
+          if (isHl) { while (n.firstChild) node.insertBefore(n.firstChild, n); node.removeChild(n); }
+        }
+      });
+    })(p, false);
+    return { el: p, words: out };
+  });
+
+  var bar = $('#ab-bar'), dots = $$('#ab-dots a'), secs = dots.map(function (a) { return $(a.getAttribute('href')); });
+  var tl = $('#tl'), tli = tl ? Array.prototype.slice.call(tl.querySelectorAll('li')) : [];
+  var heroIn = $('#hero-in'), cards = $$('.sc'), ticking = false;
+
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var vh = innerHeight, h = document.documentElement.scrollHeight - vh;
+      bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, Math.max(0, scrollY / h)) : 0) + ')';
+
+      var cur = 0;
+      secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < vh * .5) cur = i; });
+      dots.forEach(function (a, i) { a.classList.toggle('on', i === cur); });
+
+      if (hero && !calm) {
+        var hr = hero.getBoundingClientRect();
+        if (hr.bottom > 0) {
+          var p = Math.min(1, Math.max(0, -hr.top / hr.height));
+          if (heroIn) { heroIn.style.transform = 'translate3d(0,' + (p * 70) + 'px,0)'; heroIn.style.opacity = String(1 - p * 1.15); }
+          if (wall) wall.style.setProperty('--sy', (p * 60) + 'px');
+        }
+      }
+
+      scrubs.forEach(function (s) {
+        var r = s.el.getBoundingClientRect();
+        var p = Math.min(1, Math.max(0, (vh * .88 - r.top) / (r.height + vh * .38)));
+        var n = Math.round(p * s.words.length * 1.08);
+        s.words.forEach(function (w, i) { w.classList.toggle('on', calm || i < n); });
+      });
+
+      if (!calm) cards.forEach(function (c, i) {
+        var next = cards[i + 1]; if (!next) return;
+        var r = c.getBoundingClientRect(), nr = next.getBoundingClientRect();
+        var o = Math.min(1, Math.max(0, (r.top + r.height - nr.top) / r.height));
+        c.style.setProperty('--s', (1 - .06 * o).toFixed(4)); c.style.setProperty('--dim', (.5 * o).toFixed(3));
+      });
+
+      if (tl) {
+        var r3 = tl.getBoundingClientRect(), pr = Math.min(1, Math.max(0, (vh * .65 - r3.top) / r3.height));
+        tl.style.setProperty('--fill', (pr * 100) + '%');
+        tli.forEach(function (li) { li.classList.toggle('on', calm || li.getBoundingClientRect().top < vh * .65); });
+      }
+    });
+  }
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
+})();
 </script>
 
 <%- include('partials/foot') %>
