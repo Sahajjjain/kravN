@@ -1,6 +1,7 @@
-
 require('dotenv').config();
 const mysql = require('mysql2/promise');
+
+const verifyServerIdentity = process.env.DB_SSL_VERIFY === 'true';
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
@@ -16,7 +17,8 @@ const pool = mysql.createPool({
   timezone: '+00:00',
 
   ssl: {
-    rejectUnauthorized: false
+    rejectUnauthorized: verifyServerIdentity,
+    verifyIdentity: verifyServerIdentity
   }
 });
 
