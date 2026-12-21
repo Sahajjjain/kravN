@@ -6,15 +6,16 @@
   const defaultRegion = regions.includes('IN') ? 'IN' : regions.includes('US') ? 'US' : regions[0];
   const hasCollection = !!(collection && collection.parts.length > 1);
 
-  /* discussions: only a short preview lives here; the full list is its own page */
-  const PREVIEW = 4;
-  const shown = posts.slice(0, PREVIEW);
+  const shown = posts.slice(0, 4);
   const more = total > shown.length;
   const allUrl = m.url + '/discussions';
+  const prompts = m.isTv
+    ? ['Which episode stayed with you?', 'What do you think happens next?', 'Who had the best character arc?']
+    : ['What did the ending mean to you?', 'Which scene stayed with you?', 'Would you recommend it?'];
 
   /* page order: discussions → seasons → collection → cast → videos → where to watch → details → more like this → photos → reviews */
   const sections = [
-    ['discussions', 'Discussions', true],
+    ['discussions', 'After the credits', true],
     ['seasons', 'Seasons', m.seasons.length],
     ['collection', 'Collection', hasCollection],
     ['cast', 'Cast', m.cast.length],
@@ -120,8 +121,42 @@
   .movie-page #feed .pcard .pcard-text { margin: 0 0 10px; font-size: 13px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .movie-page #feed .pcard .pcard-foot { margin: 0; padding-top: 9px; font-size: 12px; border-top: 1px solid var(--hm-line); }
   .movie-page .empty { padding: 28px 16px; }
-  .movie-page .dprev.has-more #feed { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 96px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 96px), transparent); }
-  .movie-page .dprev-all { position: relative; z-index: 2; display: flex; width: fit-content; height: 44px; margin: -30px auto 0; padding: 0 26px; border-radius: 999px; font-size: 13.5px; box-shadow: 0 12px 28px -12px color-mix(in srgb, var(--accent) 80%, transparent); }
+  .movie-page .movie-room { display: grid; gap: 14px; }
+  .movie-page .room-intro { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--hm-line); border-radius: 22px; background: var(--hm-line); }
+  .movie-page .room-intro > div { display: grid; align-content: start; justify-items: start; gap: 10px; padding: clamp(18px, 3vw, 32px); background: var(--surface); }
+  .movie-page .room-intro > div:last-child { background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 75%), var(--surface); }
+  .movie-page .room-intro h3 { margin: 0; font: 700 clamp(23px, 3vw, 34px)/1.08 var(--hm-serif); }
+  .movie-page .room-intro p, .movie-page .room-hint { margin: 0; color: color-mix(in srgb, var(--text) 72%, transparent); line-height: 1.5; }
+  .movie-page .room-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .movie-page .room-actions .btn { min-height: 42px; }
+  .movie-page .room-panel { min-width: 0; margin: 0; border: 1px solid var(--hm-line); border-radius: 18px; background: var(--surface); }
+  .movie-page .room-panel > summary { padding: 16px 18px; cursor: pointer; font-weight: 750; line-height: 1.45; }
+  .movie-page .room-panel > summary::marker { color: var(--accent); }
+  .movie-page .room-panel > summary:focus-visible,
+  .movie-page .room-journal :is(input, select, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .movie-page .room-panel > summary small { margin-inline-start: 8px; font-weight: 500; color: color-mix(in srgb, var(--text) 70%, transparent); }
+  .movie-page .room-panel-body { display: grid; min-width: 0; gap: 12px; padding: 0 18px 18px; }
+  .movie-page .room-panel-body > :is(.compose-teaser, .composer) { margin: 0; }
+  .movie-page .room-prompts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .movie-page .room-prompts button { min-height: 42px; white-space: normal; text-align: start; }
+  .movie-page .room-all { justify-self: start; }
+  .movie-page .room-journal { display: grid; gap: 12px; max-width: 40rem; }
+  .movie-page .room-journal label { display: grid; gap: 5px; font-weight: 650; }
+  .movie-page .room-journal-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .movie-page .room-journal :is(input, select, textarea) { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--hm-line); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; }
+  .movie-page .room-journal textarea { resize: vertical; }
+  .movie-page .room-journal [role="status"] { align-self: center; }
+  .movie-page .room-panel[id] { scroll-margin-top: calc(var(--nav-h) + 58px); }
+  .movie-page .movie-room [hidden] { display: none !important; }
+  .movie-page .room-panel #feed { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+  .movie-page .room-review-list { padding: 0 14px 14px; }
+  @media (max-width: 620px) {
+    .movie-page .room-intro { grid-template-columns: minmax(0, 1fr); }
+    .movie-page .room-panel-body { padding-inline: 12px; }
+  }
+  @media (max-width: 360px) {
+    .movie-page .room-journal-fields { grid-template-columns: minmax(0, 1fr); }
+  }
 
   /* ---------- cast ---------- */
   .movie-page .person { flex: 0 0 auto; width: 96px; display: grid; justify-items: center; gap: 4px; text-align: center; transition: transform .25s ease; }
@@ -323,7 +358,7 @@
           <% } %>
 
           <div class="hero-actions">
-            <a class="kv-cta kv-cta--main" href="#discussions" data-act="compose"><%- include('partials/icon', { n: 'chat' }) %><span>Start a discussion</span></a>
+          <a class="kv-cta kv-cta--main" href="#discussions"><%- include('partials/icon', { n: 'chat' }) %><span>After the credits</span></a>
             <% if (trailer) { %><button type="button" class="kv-cta kv-cta--glass" data-video="<%= trailer.key %>"><%- include('partials/icon', { n: 'play' }) %><span>Trailer</span></button><% } %>
             <button type="button" class="kv-cta kv-cta--glass" data-share-movie data-url="<%= m.url %>" data-title="<%= m.title %>"><%- include('partials/icon', { n: 'share' }) %><span>Share</span></button>
           </div>
@@ -341,49 +376,94 @@
 
   <div class="shell movie-sections">
 
-    <!-- ============ DISCUSSIONS (preview) ============ -->
-    <section class="msec" id="discussions">
+    <section class="msec movie-room" id="discussions">
       <div class="section-head">
-        <h2>Discussions <span class="count"><%= total %></span></h2>
+        <h2>After the credits</h2>
       </div>
 
-      <% if (!me) { %>
-        <a class="compose-teaser" href="/login?next=<%= encodeURIComponent(m.url + '?compose=1') %>">
-          <span class="avatar" style="--h:260">?</span>
-          <span>Log in or sign up to start a discussion about <b><%= m.title %></b></span>
-          <span class="btn btn-primary btn-sm">Log in</span>
-        </a>
-      <% } else { %>
-      <form class="composer<%= compose ? ' open' : '' %>" id="composer" method="POST" action="<%= m.url %>/discussions">
-        <button type="button" class="composer-toggle" data-act="composer-toggle">
-          <span class="avatar" style="--h:<%= hue(me.username) %>"><%= me.username.charAt(0).toUpperCase() %></span>
-          <span>Start a discussion about <b><%= m.title %></b>…</span>
-        </button>
-        <div class="composer-body">
-          <label>Title<input type="text" name="title" maxlength="200" required placeholder="What's your theory or take?"></label>
-          <label>Your take <span class="char-hint" data-char-hint>start typing…</span>
-            <textarea name="content" rows="5" maxlength="8000" required placeholder="Lay it all out here…" data-char-count></textarea>
-          </label>
-          <div class="composer-actions">
-            <button type="button" class="btn btn-ghost" data-act="composer-toggle">Cancel</button>
-            <button type="submit" class="btn btn-primary">Post to the discussion</button>
+      <div class="room-intro">
+        <div>
+          <h3>Before you watch</h3>
+          <p>Get the premise and decide what to watch.</p>
+          <div class="room-actions">
+            <% if (trailer) { %><button type="button" class="btn btn-ghost" data-video="<%= trailer.key %>">Watch trailer</button><% } %>
+            <% if (regions.length) { %><a class="btn btn-ghost" href="#watch">Where to watch</a><% } %>
+            <a class="btn btn-ghost" href="#<%= m.overview ? 'mhero' : 'details' %>"><%= m.overview ? 'Read synopsis' : 'See details' %></a>
           </div>
         </div>
-      </form>
-      <% } %>
+        <div>
+          <h3>After you watch</h3>
+          <p>Read the theories, compare reactions, and share the scene you’re still thinking about.</p>
+          <div class="room-actions">
+            <a class="btn btn-primary" href="#movie-conversation" data-open-conversation>Open discussions</a>
+            <a class="btn btn-ghost" href="#movie-notes" data-open-notes hidden>Log it privately</a>
+          </div>
+        </div>
+      </div>
 
-      <% if (shown.length) { %>
-        <div class="dprev<%= more ? ' has-more' : '' %>">
-          <div class="stack" id="feed" data-post-list><%- include('partials/postCards', { posts: shown, showMovie: false }) %></div>
-          <% if (more) { %><a class="btn btn-primary dprev-all" href="<%= allUrl %>">Show all <%= total %> discussions</a><% } %>
+      <details class="room-panel" id="movie-conversation"<% if (compose) { %> open<% } %>>
+        <summary>Read and join the discussion <small><%= total %> <%= total === 1 ? 'thread' : 'threads' %> · May contain spoilers</small></summary>
+        <div class="room-panel-body">
+          <% if (!me) { %>
+            <a class="compose-teaser" href="/login?next=<%= encodeURIComponent(m.url + '?compose=1') %>">
+              <span class="avatar" style="--h:260">?</span>
+              <span>Log in or sign up to start a discussion about <b><%= m.title %></b></span>
+              <span class="btn btn-primary btn-sm">Log in</span>
+            </a>
+          <% } else { %>
+          <div class="room-prompts" data-room-prompts hidden aria-label="Discussion prompts">
+            <% prompts.forEach((prompt) => { %><button type="button" class="btn btn-ghost" data-room-prompt="<%= prompt %>"><%= prompt %></button><% }) %>
+          </div>
+          <form class="composer<%= compose ? ' open' : '' %>" id="composer" method="POST" action="<%= m.url %>/discussions">
+            <button type="button" class="composer-toggle" data-act="composer-toggle">
+              <span class="avatar" style="--h:<%= hue(me.username) %>"><%= me.username.charAt(0).toUpperCase() %></span>
+              <span>Start a discussion about <b><%= m.title %></b>…</span>
+            </button>
+            <div class="composer-body">
+              <label>Title<input type="text" name="title" maxlength="200" required placeholder="What's your theory or take?"></label>
+              <label>Your take <span class="char-hint" data-char-hint>start typing…</span>
+                <textarea name="content" rows="5" maxlength="8000" required placeholder="Lay it all out here…" data-char-count></textarea>
+              </label>
+              <div class="composer-actions">
+                <button type="button" class="btn btn-ghost" data-act="composer-toggle">Cancel</button>
+                <button type="submit" class="btn btn-primary">Post to the discussion</button>
+              </div>
+            </div>
+          </form>
+          <% } %>
+
+          <% if (shown.length) { %>
+            <div class="stack" id="feed" data-post-list><%- include('partials/postCards', { posts: shown, showMovie: false }) %></div>
+            <% if (more) { %><a class="btn btn-ghost room-all" href="<%= allUrl %>">See all <%= total %> discussions</a><% } %>
+          <% } else { %>
+            <p class="room-hint">No threads yet. What would you ask someone who just watched <b><%= m.title %></b>?</p>
+          <% } %>
         </div>
-      <% } else { %>
-        <div class="empty">
-          <%- include('partials/icon', { n: 'chat', cls: 'ic--xl' }) %>
-          <p>No one has started a discussion on <b><%= m.title %></b> yet.</p>
-          <% if (me) { %><button type="button" class="btn btn-primary" data-act="composer-toggle">Be the first</button><% } else { %><a class="btn btn-primary" href="/register?next=<%= encodeURIComponent(m.url) %>">Sign up to be the first</a><% } %>
+      </details>
+
+      <details class="room-panel" id="movie-notes" data-note-title="<%= m.url %>" data-note-owner="<%= me && me.id ? me.id : 'guest' %>" hidden>
+        <summary>My watch notes <small data-note-summary>Private · This browser</small></summary>
+        <div class="room-panel-body">
+          <p class="room-hint">Save a watch date, an optional rating, and a thought to come back to. These notes stay in this browser.</p>
+          <form class="room-journal" data-watch-note-form>
+            <div class="room-journal-fields">
+              <label>Watched on <input type="date" name="watched" required></label>
+              <label>My rating
+                <select name="rating">
+                  <option value="">Unrated</option>
+                  <% for (let rating = 10; rating >= 1; rating--) { %><option value="<%= rating %>"><%= rating %> / 10</option><% } %>
+                </select>
+              </label>
+            </div>
+            <label>Private note <textarea name="note" maxlength="600" rows="3" placeholder="What will you remember about it?"></textarea></label>
+            <div class="room-actions">
+              <button type="submit" class="btn btn-primary">Save watch note</button>
+              <button type="button" class="btn btn-ghost" data-remove-watch-note hidden>Remove note</button>
+              <span class="room-hint" role="status"></span>
+            </div>
+          </form>
         </div>
-      <% } %>
+      </details>
     </section>
 
     <!-- ============ SEASONS (series only) ============ -->
@@ -554,25 +634,113 @@
     <% if (m.reviews.length) { %>
       <section class="msec" id="reviews">
         <div class="section-head"><h2>Reviews from TMDB</h2></div>
-        <div class="reviews">
-          <% m.reviews.slice(0, 6).forEach((r) => { %>
-            <article class="review" data-collapse>
-              <header>
-                <span class="avatar" style="--h:<%= hue(r.author) %>"><%= r.author.charAt(0).toUpperCase() %></span>
-                <strong><%= r.author %></strong>
-                <% if (r.rating) { %><span class="rate"><%- include('partials/icon', { n: 'star' }) %><%= r.rating %>/10</span><% } %>
-                <time class="muted"><%= fmtDate(r.date) %></time>
-              </header>
-              <p class="review-text"><%= r.content %></p>
-              <button type="button" class="link-btn" data-collapse-btn>Read more</button>
-            </article>
-          <% }) %>
-        </div>
+        <details class="room-panel">
+          <summary>Show reviews <small>May contain spoilers</small></summary>
+          <div class="reviews room-review-list">
+            <% m.reviews.slice(0, 6).forEach((r) => { %>
+              <article class="review" data-collapse>
+                <header>
+                  <span class="avatar" style="--h:<%= hue(r.author) %>"><%= r.author.charAt(0).toUpperCase() %></span>
+                  <strong><%= r.author %></strong>
+                  <% if (r.rating) { %><span class="rate"><%- include('partials/icon', { n: 'star' }) %><%= r.rating %>/10</span><% } %>
+                  <time class="muted"><%= fmtDate(r.date) %></time>
+                </header>
+                <p class="review-text"><%= r.content %></p>
+                <button type="button" class="link-btn" data-collapse-btn>Read more</button>
+              </article>
+            <% }) %>
+          </div>
+        </details>
       </section>
     <% } %>
 
   </div>
 </main>
+
+<script>
+  (function () {
+    const room = document.getElementById('discussions');
+    const conversation = document.getElementById('movie-conversation');
+    const notes = document.getElementById('movie-notes');
+    const openNotes = room.querySelector('[data-open-notes]');
+    const composer = room.querySelector('#composer');
+    const prompts = room.querySelector('[data-room-prompts]');
+    const form = notes.querySelector('[data-watch-note-form]');
+    const watched = form.elements.watched;
+    const rating = form.elements.rating;
+    const note = form.elements.note;
+    const status = form.querySelector('[role="status"]');
+    const summary = notes.querySelector('[data-note-summary]');
+    const remove = form.querySelector('[data-remove-watch-note]');
+    const storageKey = 'kravn:watch-note:' + notes.dataset.noteOwner + ':' + notes.dataset.noteTitle;
+
+    room.querySelector('[data-open-conversation]').addEventListener('click', () => {
+      conversation.open = true;
+    });
+    openNotes.addEventListener('click', () => {
+      notes.open = true;
+    });
+
+    if (composer && prompts) {
+      const title = composer.elements.title;
+      prompts.hidden = false;
+      prompts.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-room-prompt]');
+        if (!button) return;
+        composer.classList.add('open');
+        if (!title.value.trim()) title.value = button.dataset.roomPrompt;
+        title.focus();
+      });
+    }
+
+    const now = new Date();
+    const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+      .map((part) => String(part).padStart(2, '0')).join('-');
+    watched.max = today;
+
+    function showNote(entry) {
+      const saved = Boolean(entry && typeof entry.watched === 'string' && entry.watched);
+      watched.value = saved ? entry.watched : today;
+      rating.value = saved && typeof entry.rating === 'string' ? entry.rating : '';
+      if (rating.selectedIndex < 0) rating.value = '';
+      note.value = saved && typeof entry.note === 'string' ? entry.note : '';
+      summary.textContent = saved ? 'Watch logged · This browser' : 'Private · This browser';
+      remove.hidden = !saved;
+    }
+
+    try {
+      showNote(JSON.parse(localStorage.getItem(storageKey)));
+    } catch {
+      showNote(null);
+    }
+    notes.hidden = false;
+    openNotes.hidden = false;
+    if (location.hash === '#movie-notes') notes.open = true;
+    if (location.hash === '#movie-conversation') conversation.open = true;
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const entry = { watched: watched.value, rating: rating.value, note: note.value.trim() };
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(entry));
+        showNote(entry);
+        status.textContent = 'Watch note saved.';
+      } catch {
+        status.textContent = 'Could not save. Your browser may be blocking storage.';
+      }
+    });
+
+    remove.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(storageKey);
+        showNote(null);
+        status.textContent = 'Watch note removed.';
+      } catch {
+        status.textContent = 'Could not remove the saved note.';
+      }
+    });
+  })();
+</script>
 
 <script>
   /* Theme helper (looks only): readable text colour (--pf-on) on buttons filled with the theme accent. Same helper as the home page. */
