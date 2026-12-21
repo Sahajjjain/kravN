@@ -1,209 +1,233 @@
 <%- include('partials/head', { title: 'Home' }) %>
 <%- include('partials/nav') %>
 <style>
-  .hm {
-    --home-line: color-mix(in srgb, var(--text) 15%, transparent);
-    --home-muted: color-mix(in srgb, var(--text) 71%, transparent);
-    --home-type: 'Bricolage Grotesque', var(--font);
-    --home-primary: color-mix(in srgb, var(--accent-2, var(--accent)) 30%, #fff);
-    --home-on: #1b122c;
-    padding-block: clamp(16px, 2.5vw, 34px) 48px;
-  }
-  .hm :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .hm .home-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 2.9vw, 42px); }
-  .hm > .shell.home-shell:first-child { padding-top: 0; }
-  .hm .home-shell > :is(header, section, #more-rows, .loader) { margin-block: 0; padding-block: 0; }
-  .hm .home-shell > #more-rows:empty { display: none; }
-  .hm #more-rows > .rail + .rail { margin-top: clamp(24px, 2.9vw, 42px); }
+  /* =====================================================================
+     KRAVN HOME v4: same ecosystem as Profile / Curate / Wrapped.
+     Ink, gold and teal. Living hero: drifting aurora and moving poster rows.
+     ===================================================================== */
+  .hm { --hm-grad: linear-gradient(135deg, var(--accent-2, var(--accent)), var(--accent)); --hm-on: var(--pf-on, #1a1205);
+    --hm-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --hm-line: color-mix(in srgb, var(--text) 12%, transparent); --hm-soft: color-mix(in srgb, var(--text) 60%, transparent); padding-bottom: 28px; }
+  .hm :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hm .rail { content-visibility: auto; contain-intrinsic-size: auto 360px; }
 
-  .kv-hero {
-    position: relative; isolation: isolate; display: grid; align-items: end; overflow: hidden;
-    min-height: clamp(345px, 35vw, 525px); border-radius: clamp(17px, 2.2vw, 28px);
-    background: radial-gradient(ellipse at 90% 15%, color-mix(in srgb, var(--accent) 26%, #11101a), #101017 73%);
-    color: #f8f7fc; box-shadow: inset 0 0 0 1px #ffffff18;
-  }
-  .kv-feature-art, .kv-feature-shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .kv-feature-art { z-index: -2; object-fit: cover; object-position: center 25%; }
-  .kv-feature-shade {
-    z-index: -1;
-    background: linear-gradient(90deg, #101017f8 0%, #101017e5 27%, #101017a8 47%, #10101714 73%),
-      linear-gradient(0deg, #101017e8 0%, #10101715 61%);
-  }
-  .kv-body { display: grid; justify-items: start; gap: 13px; min-width: 0; padding: clamp(24px, 5vw, 74px); }
-  .kv-feature-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: #ddd9e6; font: 650 12px/1.35 var(--font); }
-  .kv-feature-label { color: #eee9ff; letter-spacing: .12em; text-transform: uppercase; }
-  .kv-feature-meta > span + span::before { content: '·'; margin-right: 12px; color: #b7afc6; }
-  .kv-title {
-    display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3;
-    max-width: min(13ch, 100%); margin: 0; color: #fff;
-    font: 800 clamp(36px, 5.8vw, 89px)/.99 var(--home-type); letter-spacing: -.05em; overflow-wrap: anywhere;
-  }
-  .kv-sub {
-    display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3;
-    max-width: 47ch; margin: 0; color: #e0dce8; font: 450 clamp(14px, 1.3vw, 17px)/1.55 var(--font);
-  }
-  .kv-home-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 5px; }
-  .kv-cta {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px;
-    padding: 0 17px; border-radius: 9px; border: 1px solid transparent;
-    font: 700 13px/1.2 var(--font); text-decoration: none; text-align: center;
-    transition: background-color .2s, border-color .2s, transform .2s;
-  }
-  .kv-cta svg { width: 15px; height: 15px; flex: none; }
-  .kv-cta--main { background: var(--home-primary); color: var(--home-on); }
-  .kv-cta--main:hover { filter: brightness(1.11); }
-  .kv-cta--glass { color: #fbf9ff; border-color: #ffffff53; background: #101017c8; }
-  .kv-cta--glass:hover { border-color: #ffffff99; background: #242130; }
+  /* ---------- hero ---------- */
+  .kv-hero { --text: #fff; --surface: #14171c; position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; min-height: clamp(340px, 52vh, 470px);
+    margin: 16px 0 0; border-radius: clamp(22px, 3vw, 32px); color: #fff; background: #0a0c10;
+    box-shadow: 0 40px 90px -56px color-mix(in srgb, var(--accent) 65%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .07); }
+  .kv-aurora { position: absolute; z-index: -3; inset: -25%; pointer-events: none; animation: kvDrift 16s ease-in-out infinite alternate;
+    background: radial-gradient(40% 36% at 14% 20%, color-mix(in srgb, var(--accent) 40%, transparent), transparent), radial-gradient(36% 32% at 90% 86%, color-mix(in srgb, var(--accent-2, var(--accent)) 34%, transparent), transparent), radial-gradient(30% 28% at 66% 4%, color-mix(in srgb, var(--accent) 22%, transparent), transparent); }
+  @keyframes kvDrift { from { transform: translate(0, 0) scale(1); } to { transform: translate(-90px, 60px) scale(1.12); } }
 
-  .hm .section-head { margin: 0 0 12px; padding-block: 0; gap: 10px; }
-  .hm .section-head h2 { margin: 0; font: 750 clamp(20px, 2.2vw, 34px)/1.1 var(--home-type); letter-spacing: -.028em; }
-  .hm .section-head .more {
-    display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 42px;
-    color: var(--home-muted); font-size: 13px; text-decoration: none;
-  }
-  .hm .section-head .more:hover { color: var(--text); }
-  .hm .kv-first { display: flex; align-items: center; gap: 14px; min-width: 0; }
-  .hm .kv-first .section-head { flex: none; margin: 0; }
-  .hm .kv-first .section-head h2 { font: 700 13px/1.3 var(--font); letter-spacing: 0; }
-  .kv-genres {
-    display: flex; gap: 7px; min-width: 0; overflow-x: auto; padding: 4px 4px 7px;
-    scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 24%, transparent) transparent;
-  }
-  .kv-genre {
-    display: inline-flex; flex: none; align-items: center; min-height: 40px; padding: 0 13px;
-    border: 1px solid var(--home-line); border-radius: 8px; color: var(--home-muted);
-    background: color-mix(in srgb, var(--surface) 88%, transparent); font: 600 13px/1 var(--font); white-space: nowrap;
-  }
-  .kv-genre:hover, .kv-genre:focus-visible { color: var(--text); border-color: var(--accent); }
+  /* floating 3D poster wall: tilted in perspective, columns drift up and down (transform only) */
+  .kv-stage { position: absolute; z-index: -2; inset: 0; overflow: hidden; perspective: 1400px; perspective-origin: 72% 35%; pointer-events: none; }
+  .kv-wall { position: absolute; inset: -38% -12%; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 14px; transform: rotateX(24deg) rotateY(-18deg) rotateZ(-7deg) scale(1.2); transform-style: preserve-3d; opacity: .55; filter: saturate(.9) contrast(1.05); user-select: none; -webkit-user-select: none; }
+  .kv-col { display: grid; gap: 14px; align-content: start; animation: kvRun var(--d, 110s) linear infinite var(--dir, normal); will-change: transform; }
+  .kv-col:nth-child(odd) { opacity: .78; }
+  .kv-col img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; background: #14171c; pointer-events: none; -webkit-user-drag: none; border: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 14px 34px -14px rgba(0, 0, 0, .85); }
+  @keyframes kvRun { to { transform: translateY(-50%); } }
+  .kv-hero.is-off :is(.kv-col, .kv-aurora) { animation-play-state: paused; }
 
-  .hm .rail { min-width: 0; }
-  .hm .rail-track { gap: clamp(10px, 1.4vw, 20px); padding-block: 3px 8px; }
-  .hm .rail-track > .mcard { flex: 0 0 clamp(130px, 13.5vw, 204px); }
-  .hm .mcard .mcard-poster { border-radius: 11px; }
-  .hm .mcard .mcard-info { padding-inline: 2px; }
-  .hm .mcard .mcard-info strong { font-weight: 680; }
-  .hm .rail-track--posts { align-items: stretch; }
-  .hm .rail-track--posts .pcard {
-    position: relative; display: flex; flex: 0 0 clamp(215px, 23vw, 327px); flex-direction: column;
-    min-width: 0; max-width: none; height: auto; margin: 0; padding: 0; overflow: hidden;
-    border: 1px solid var(--home-line); border-radius: 13px; background: var(--surface);
-    scroll-snap-align: start; transition: border-color .2s, background-color .2s;
-  }
-  .hm .rail-track--posts .pcard:hover, .hm .rail-track--posts .pcard:focus-within {
-    background: color-mix(in srgb, var(--text) 5%, var(--surface));
-    border-color: color-mix(in srgb, var(--accent) 75%, transparent);
-  }
-  .hm .rail-track--posts .pcard::before { content: none; }
-  .hm .rail-track--posts .pcard :is(.pc-ambient, .pc-sheen) { display: none; }
-  .hm .rail-track--posts .pcard .pcard-poster {
-    position: relative; display: block; flex: none; overflow: hidden; width: 100%; height: auto;
-    aspect-ratio: 2.35 / 1; margin: 0; border-radius: 0;
-    background: linear-gradient(120deg, var(--surface-2), color-mix(in srgb, var(--accent) 15%, var(--surface)));
-  }
-  .hm .rail-track--posts .pcard .pcard-poster img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 26%; }
-  .hm .rail-track--posts .pcard-poster-fallback { display: grid; width: 100%; height: 100%; place-items: center; color: var(--home-muted); }
-  .hm .rail-track--posts .pcard .pcard-body { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; gap: 7px; padding: 12px 13px; }
-  .hm .rail-track--posts .pcard-eyebrow { min-width: 0; margin: 0; }
-  .hm .rail-track--posts .pcard-eyebrow :is(.rate, .muted) { display: none; }
-  .hm .rail-track--posts .pcard .pcard-movie {
-    position: relative; z-index: 2; display: block; overflow: hidden;
-    color: var(--home-muted); font: 650 12px/1.3 var(--font); text-overflow: ellipsis; white-space: nowrap;
-  }
-  .hm .rail-track--posts .pcard .pcard-title { min-width: 0; margin: 0; color: var(--text); font: 720 clamp(15px, 1.4vw, 19px)/1.19 var(--home-type); }
-  .hm .rail-track--posts .pcard-title a { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; color: inherit; }
-  .hm .rail-track--posts .pcard .pcard-text, .hm .rail-track--posts .pcard time { display: none; }
-  .hm .rail-track--posts .pcard .pcard-foot {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 8px;
-    min-width: 0; margin: auto 0 0; padding: 5px 0 0; border-top: 1px solid var(--home-line);
-  }
-  .hm .rail-track--posts .pcard .pcard-author {
-    position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px; min-width: 0;
-    max-width: 100%; color: var(--home-muted); font-size: 12px;
-  }
-  .hm .rail-track--posts .pcard-author span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .hm .rail-track--posts .avatar--sm { flex: none; width: 20px; height: 20px; font-size: 10px; }
-  .hm .rail-track--posts .pcard .pcard-actions { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 2px; margin: 0 -3px; }
-  .hm .rail-track--posts .pcard .act {
-    display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 6px;
-    border: 0; border-radius: 7px; background: transparent; color: var(--home-muted); font-size: 12px; font-weight: 650;
-  }
-  .hm .rail-track--posts .act svg { width: 15px; height: 15px; flex: none; }
-  .hm .rail-track--posts .pcard .act:hover, .hm .rail-track--posts .pcard .act.on { color: var(--text); background: color-mix(in srgb, var(--text) 10%, transparent); }
-  .hm .rail-track--posts .pcard .act.like.on { color: var(--accent); }
-  .hm .rail-track--posts .act.like.on svg { fill: currentColor; }
-  .hm .rail-track--posts .pcard .wl-btn--poster { top: 8px; right: 8px; width: 42px; height: 42px; }
+  /* readability shade */
+  .kv-shade { position: absolute; z-index: -1; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, #0a0c10 0%, rgba(10, 12, 16, .9) 36%, rgba(10, 12, 16, .35) 78%, rgba(10, 12, 16, .55) 100%),
+      linear-gradient(0deg, rgba(10, 12, 16, .85) 0%, transparent 38%); }
 
-  .hm .home-shell > .kv-join {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
-    padding: clamp(18px, 3vw, 34px); border: 1px solid var(--home-line); border-radius: 13px; background: var(--surface);
-  }
-  .kv-join h2 { margin: 0 0 5px; font: 760 clamp(23px, 3vw, 35px)/1.1 var(--home-type); letter-spacing: -.025em; }
-  .kv-join p { margin: 0; max-width: 52ch; color: var(--home-muted); font: 450 14px/1.5 var(--font); }
-  .hm .home-shell > .loader { padding-block: 12px; }
+  .kv-body { position: relative; z-index: 1; width: 100%; box-sizing: border-box; padding: clamp(26px, 4.4vw, 54px); display: grid; gap: 14px; justify-items: start; min-width: 0; }
+  .kv-chip { display: inline-flex; align-items: center; gap: 9px; height: 32px; padding: 0 14px 0 5px; margin: 0; border-radius: 999px; font: 600 12.5px/1 var(--font); color: rgba(255, 255, 255, .85); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16); }
+  .kv-chip b { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font: 800 11px/1 var(--font); color: var(--hm-on); background: var(--hm-grad); }
+  .kv-chip--plain { padding-left: 14px; }
+  .kv-title { margin: 0; font-size: clamp(42px, 6.4vw, 76px); font-weight: 800; line-height: .95; letter-spacing: -.05em; color: #fff; white-space: nowrap; }
+  .kv-title span { background: var(--hm-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; padding-right: .04em; }
+  .kv-tag { margin: 0; font: 500 clamp(20px, 2.7vw, 32px)/1.25 var(--hm-serif); letter-spacing: -.01em; color: rgba(255, 255, 255, .92); }
+  .kv-tag-pre, .kv-tag-post { white-space: nowrap; }
+  .kv-rot { display: inline-grid; vertical-align: bottom; font-style: italic; text-align: left; }
+  .kv-rot span { grid-area: 1 / 1; opacity: 0; transform: translateY(.5em); transition: opacity .45s ease, transform .45s ease; background: var(--hm-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; padding-right: .06em; }
+  .kv-rot span.on { opacity: 1; transform: none; }
+  .kv-sub { margin: 0; max-width: 50ch; font-size: 15px; line-height: 1.6; color: rgba(255, 255, 255, .68); }
+
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .kv-cta { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 46px; padding: 0 24px; margin: 0; border: 0; border-radius: 999px; font: 700 13.5px/1 var(--font); white-space: nowrap; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform .2s, filter .2s, background .2s, border-color .2s; }
+  .kv-cta svg { width: 16px; height: 16px; flex: none; }
+  .kv-cta:hover { transform: translateY(-1px); } .kv-cta:active { transform: scale(.97); }
+  .kv-cta--main { color: var(--hm-on); background: var(--hm-grad); box-shadow: 0 18px 44px -16px color-mix(in srgb, var(--accent) 80%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .25); }
+  .kv-cta--main:hover { filter: brightness(1.06); }
+  .kv-cta--glass { color: #fff; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .24); }
+  .kv-cta--glass:hover { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .4); }
+
+  /* ---------- section heading ---------- */
+  .kv-h { display: flex; align-items: center; gap: 10px; margin: 0; font-size: clamp(17px, 2vw, 21px); font-weight: 800; letter-spacing: -.02em; }
+  .kv-h i { width: 3px; height: 1em; border-radius: 3px; background: var(--hm-grad); flex: none; }
+  .kv-live { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font: 700 11px/1 var(--font); color: color-mix(in srgb, var(--text) 80%, transparent); background: color-mix(in srgb, var(--text) 7%, transparent); border: 1px solid var(--hm-line); }
+  .kv-live i { width: 6px; height: 6px; border-radius: 50%; background: #ff4d6d; box-shadow: 0 0 0 0 rgba(255, 77, 109, .6); animation: kvPulse 1.8s ease-out infinite; }
+  @keyframes kvPulse { 0% { box-shadow: 0 0 0 0 rgba(255, 77, 109, .6); } 100% { box-shadow: 0 0 0 8px rgba(255, 77, 109, 0); } }
+  .kv-first .section-head { margin-top: 24px; margin-bottom: 10px; }
+  .hm .section-head .kv-h { flex-wrap: wrap; }
+
+  /* ---------- genre pills ---------- */
+  .kv-genres { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding: 2px 0 6px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 28px), transparent 100%); }
+  .kv-genres::-webkit-scrollbar { display: none; }
+  .kv-genre { flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; height: 38px; padding: 0 18px; margin: 0; border-radius: 999px; font: 600 13px/1 var(--font); white-space: nowrap;
+    color: color-mix(in srgb, var(--text) 84%, transparent); background: color-mix(in srgb, var(--text) 5%, transparent); border: 1px solid color-mix(in srgb, var(--text) 16%, transparent); transition: color .2s, background .2s, border-color .2s, transform .2s; }
+  .kv-genre:hover, .kv-genre:focus-visible { color: var(--hm-on); border-color: transparent; background: var(--hm-grad); }
+  .kv-genre:active { transform: scale(.96); }
+
+  /* ---------- trending rail tiles ---------- */
+  .rail-track--posts { gap: 14px; align-items: flex-start; padding-block: 4px 10px; }
+  .rail-track--posts .pcard { flex: 0 0 auto; width: clamp(150px, 14vw, 184px); max-width: 184px; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; min-width: 0; height: auto; margin: 0; padding: 0; overflow: hidden;
+    border-radius: 18px; background: linear-gradient(180deg, color-mix(in srgb, var(--text) 7%, var(--surface)), var(--surface)); border: 1px solid var(--hm-line); transition: transform .25s ease, border-color .25s, box-shadow .25s; }
+  .rail-track--posts .pcard:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 18px 38px -18px rgba(0, 0, 0, .75); }
+  .rail-track--posts .pcard .pcard-poster { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 2/3; flex: none; margin: 0; border-radius: 0; background: color-mix(in srgb, var(--surface-2) 90%, #000); overflow: hidden; }
+  .rail-track--posts .pcard .pcard-poster img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; transition: transform .5s ease; }
+  .rail-track--posts .pcard:hover .pcard-poster img { transform: scale(1.04); }
+  .rail-track--posts .pcard .pcard-poster::after { content: ''; position: absolute; inset: auto 0 0 0; height: 38%; background: linear-gradient(0deg, rgba(0, 0, 0, .55), transparent); pointer-events: none; }
+  .rail-track--posts .pcard .pcard-poster-fallback { display: grid; place-items: center; width: 100%; height: 100%; color: var(--muted); }
+  .rail-track--posts .pcard .wl-btn--poster { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .rail-track--posts .pcard .pcard-body { padding: 11px 12px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; min-width: 0; }
+  .rail-track--posts .pcard .pcard-eyebrow { margin: 0; display: block; min-width: 0; }
+  .rail-track--posts .pcard .pcard-eyebrow :is(.rate, .muted) { display: none; }
+  .rail-track--posts .pcard .pcard-movie { display: block; font-size: 11px; font-weight: 600; color: var(--accent-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; z-index: 2; }
+  .rail-track--posts .pcard .pcard-title { margin: 0; font-size: 13.5px; font-weight: 650; line-height: 1.32; letter-spacing: -.005em; min-width: 0; }
+  .rail-track--posts .pcard .pcard-title a { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: inherit; }
+  .rail-track--posts .pcard .pcard-text, .rail-track--posts .pcard time { display: none; }
+  .rail-track--posts .pcard .pcard-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; margin: 3px 0 0; padding: 8px 0 0; border-top: 1px solid var(--hm-line); }
+  .rail-track--posts .pcard .pcard-author { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-width: 0; max-width: 100%; font-size: 11.5px; color: color-mix(in srgb, var(--text) 70%, transparent); transition: color .2s; }
+  .rail-track--posts .pcard .pcard-author:hover { color: var(--text); }
+  .rail-track--posts .pcard .pcard-author span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rail-track--posts .pcard .avatar--sm { width: 20px; height: 20px; font-size: 10px; flex: none; }
+  .rail-track--posts .pcard .pcard-actions { position: relative; z-index: 2; display: flex; align-items: center; gap: 2px; margin: 0 -8px; }
+  .rail-track--posts .pcard .act { display: inline-flex; align-items: center; gap: 5px; height: 30px; min-height: 0; padding: 0 8px; border: 0; border-radius: 999px; background: none; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--text) 62%, transparent); transition: background .2s, color .2s, transform .15s; }
+  .rail-track--posts .pcard .act svg { width: 15px; height: 15px; flex: none; }
+  .rail-track--posts .pcard .act:hover { color: var(--text); background: color-mix(in srgb, var(--text) 9%, transparent); }
+  .rail-track--posts .pcard .act:active { transform: scale(.94); }
+  .rail-track--posts .pcard .act.like:hover, .rail-track--posts .pcard .act.like.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .rail-track--posts .pcard .act.like.on svg { fill: currentColor; }
+  .rail-track--posts .pcard [data-share-post] { margin-left: auto; }
+
+  /* ---------- join band (guests only) ---------- */
+  .kv-join { --text: #fff; position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap; margin: 30px 0 0; padding: clamp(22px, 4vw, 40px); border-radius: clamp(22px, 3vw, 30px); color: #fff; background: #0a0c10; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+  .kv-join::before { content: ""; position: absolute; z-index: -1; inset: -30%; pointer-events: none; animation: kvDrift 16s ease-in-out infinite alternate;
+    background: radial-gradient(40% 40% at 10% 20%, color-mix(in srgb, var(--accent) 36%, transparent), transparent), radial-gradient(36% 36% at 92% 90%, color-mix(in srgb, var(--accent-2, var(--accent)) 32%, transparent), transparent); }
+  .kv-join h2 { margin: 0 0 6px; font: 500 clamp(24px, 3.4vw, 38px)/1.1 var(--hm-serif); letter-spacing: -.02em; }
+  .kv-join p { margin: 0; max-width: 46ch; font-size: 14.5px; line-height: 1.55; color: rgba(255, 255, 255, .72); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1099px) { .kv-col:nth-child(n+7) { display: none; } }
   @media (max-width: 640px) {
-    .hm { padding-block: 12px calc(82px + env(safe-area-inset-bottom)); }
-    .hm .home-shell { gap: 25px; }
-    .kv-hero { min-height: 360px; }
-    .kv-feature-art { height: 67%; object-position: center 28%; }
-    .kv-feature-shade { background: linear-gradient(0deg, #101017 29%, #101017f2 40%, #10101733 72%, transparent 100%); }
-    .kv-body { padding: 20px 16px; gap: 9px; }
-    .kv-title { max-width: 16ch; font-size: clamp(29px, 8vw, 48px); }
-    .kv-sub { -webkit-line-clamp: 2; line-clamp: 2; }
-    .kv-home-actions { gap: 7px; }
-    .kv-cta { padding-inline: 11px; }
-    .hm .kv-first { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
-    .hm .section-head { margin-bottom: 7px; }
-    .hm .rail-track { scroll-snap-type: x proximity; }
-    .hm .rail-track > * { scroll-snap-align: start; }
-    .hm .rail-track > .mcard { flex-basis: 130px; }
-    .hm .rail-btn { display: none; }
-    .hm .rail-track--posts .pcard .act { min-height: 44px; }
+    .kv-hero { min-height: 0; margin-top: 10px; border-radius: 24px; }
+    .kv-aurora { animation-duration: 22s; }
+    .kv-wall { inset: -24% -34%; gap: 6px; opacity: .5; transform: rotateX(16deg) rotateY(-10deg) rotateZ(-7deg) scale(1); }
+    .kv-col { gap: 6px; } .kv-col img { border-radius: 6px; }
+    .kv-shade { background: radial-gradient(80% 70% at 20% 40%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%), linear-gradient(0deg, rgba(10, 12, 16, .95) 0%, rgba(10, 12, 16, .78) 55%, rgba(10, 12, 16, .55) 100%); }
+    .kv-body { padding: 24px 18px 22px; gap: 10px; }
+    .kv-title { font-size: clamp(40px, 13vw, 54px); }
+    .kv-tag { font-size: 20px; }
+    .kv-sub { font-size: 14px; }
+    .hero-actions { width: 100%; display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+    .kv-cta { width: 100%; height: 46px; padding: 0 12px; font-size: 13px; }
+    .kv-first .section-head { margin-top: 18px; }
+    .kv-genres { margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; gap: 7px; }
+    .kv-genre { height: 36px; padding: 0 15px; font-size: 12.5px; }
+    .rail-track--posts { gap: 10px; }
+    .rail-track--posts .pcard { width: 136px; max-width: 136px; border-radius: 14px; }
+    .rail-track--posts .pcard .pcard-body { padding: 9px 10px 10px; gap: 4px; }
+    .rail-track--posts .pcard .pcard-title { font-size: 12.5px; }
+    .rail-track--posts .pcard .pcard-actions { margin: 0 -6px; }
+    .rail-track--posts .pcard .act { gap: 4px; padding: 0 6px; font-size: 11.5px; }
+    .rail-track--posts .pcard .act svg { width: 14px; height: 14px; }
+    .kv-join { margin-top: 22px; border-radius: 22px; } .kv-join .kv-cta { width: 100%; }
   }
+  /* phones: lighter hero (fewer poster columns), bigger tap targets, swipe-snapping rails */
+  @media (max-width: 640px) {
+    .kv-col:nth-child(n+5) { display: none; }
+    .kv-col { will-change: auto; }
+    .kv-tag-pre, .kv-tag-post { white-space: normal; }
+    .kv-chip { height: 30px; font-size: 12px; }
+    .hm .rail-track { scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
+    .hm .rail-track > * { scroll-snap-align: start; }
+    .rail-btn { display: none; }
+    .hm .loader { padding: 16px 0; }
+  }
+  @media (max-width: 380px) {
+    .kv-body { padding: 20px 14px 18px; }
+    .kv-title { font-size: 40px; }
+    .kv-tag { font-size: 18px; }
+    .hero-actions { grid-template-columns: 1fr; }
+    .rail-track--posts .pcard { width: 128px; max-width: 128px; }
+  }
+  @media (hover: none) { .rail-track--posts .pcard:hover, .kv-cta:hover { transform: none; } }
   @media (prefers-reduced-motion: reduce) {
-    .hm :is(.pcard, .kv-cta, .mcard, .mcard img) { transition: none; }
-    .hm .rail-track { scroll-behavior: auto; }
+    .kv-col, .kv-aurora, .kv-join::before, .kv-live i { animation: none !important; }
+    .kv-rot span, .rail-track--posts .pcard, .rail-track--posts .pcard .pcard-poster img, .kv-genre, .kv-cta { transition: none; }
+  }
+
+  /* ---------- tight rhythm: no gaps between sections (loaded last so it wins) ---------- */
+  .hm .shell > :is(section, header, div, nav) { margin-top: 0; margin-bottom: 0; }
+  .hm .shell > .kv-hero { margin-top: 16px; }
+  .hm .shell > section { padding-top: 0; padding-bottom: 0; }
+  .hm .section-head, .hm .kv-first .section-head { margin-top: 14px; margin-bottom: 6px; padding-top: 0; padding-bottom: 0; }
+  .hm .rail-track, .hm .rail-track--posts { padding-bottom: 4px; }
+  .hm .shell > .kv-join { margin-top: 14px; }
+  .hm .loader { margin: 0; padding: 12px 0; }
+  @media (max-width: 640px) {
+    .hm .shell > .kv-hero { margin-top: 10px; }
+    .hm .section-head, .hm .kv-first .section-head { margin-top: 12px; margin-bottom: 4px; }
+    .hm .shell > .kv-join { margin-top: 12px; }
   }
 </style>
 
-
 <main class="page hm">
-  <div class="shell home-shell">
+  <%
+    /* Backdrop posters: most famous first (popular + top rated), then trending. Small fixed set keeps it light. */
+    const pick = (re) => rows.filter((r) => re.test(r.title)).reduce((a, r) => a.concat(r.movies || []), []);
+    const seen = new Set();
+    let pool = []
+      .concat(pick(/popular/i), pick(/top rated/i), pick(/trending/i), rows.reduce((a, r) => a.concat(r.movies || []), []))
+      .filter((m) => m && m.poster && !seen.has(m.poster) && seen.add(m.poster))
+      .map((m) => m.poster);
+    if (pool.length < 6) pool = top.map((p) => posterOf(p)).filter(Boolean);
+    pool = pool.slice(0, 24);
+    const colCount = pool.length >= 16 ? 8 : 4;
+    const cols = Array.from({ length: colCount }, (_, c) => pool.filter((_, i) => i % colCount === c)).filter((c) => c.length);
+    const loopCol = (col) => { let base = col.slice(); while (base.length < 6) base = base.concat(col); return base.concat(base); };
+    const words = ['theories', 'twists', 'hot takes', 'easter eggs'];
+  %>
+  <div class="shell">
+
+    <!-- ============ HERO ============ -->
     <header class="kv-hero" id="kv-hero">
-      <% if (hero) { %>
-        <img class="kv-feature-art" src="<%= hero.backdropLg %>"
-          <% if (hero.backdrop) { %>srcset="<%= hero.backdrop %> 780w, <%= hero.backdropLg %> 1280w" sizes="(min-width: 1440px) 1440px, 100vw"<% } %>
-          alt="" fetchpriority="high" decoding="async">
-        <div class="kv-feature-shade" aria-hidden="true"></div>
-      <% } %>
-      <div class="kv-body">
-        <% if (hero) { %>
-          <div class="kv-feature-meta">
-            <span class="kv-feature-label">Trending now</span>
-            <span><%= hero.type === 'tv' ? 'TV series' : 'Film' %></span>
-            <% if (hero.year) { %><span><%= hero.year %></span><% } %>
+      <div class="kv-aurora" aria-hidden="true"></div>
+      <% if (cols.length) { %>
+        <div class="kv-stage" aria-hidden="true">
+          <div class="kv-wall">
+            <% cols.forEach((col, c) => { %>
+              <div class="kv-col" style="--d:<%= 100 + c * 14 %>s;--dir:<%= c % 2 ? 'reverse' : 'normal' %>"><% loopCol(col).forEach((src) => { %><img src="<%= src %>" alt="" loading="lazy" decoding="async" draggable="false"><% }) %></div>
+            <% }) %>
           </div>
-          <h1 class="kv-title"><%= hero.title %></h1>
-          <% if (hero.overview) { %><p class="kv-sub"><%= hero.overview %></p><% } %>
+        </div>
+      <% } %>
+      <div class="kv-shade" aria-hidden="true"></div>
+
+      <div class="kv-body">
+        <% if (me) { %>
+          <span class="kv-chip"><b aria-hidden="true"><%= String(me.username || '?').charAt(0).toUpperCase() %></b>Welcome back, <%= me.username %></span>
         <% } else { %>
-          <h1 class="kv-title">The credits roll. The conversation doesn’t.</h1>
-          <p class="kv-sub">Discover what to watch and talk about the films and shows that stayed with you.</p>
+          <span class="kv-chip kv-chip--plain">Welcome to</span>
         <% } %>
-        <div class="kv-home-actions">
-          <% if (hero) { %>
-            <a class="kv-cta kv-cta--main" href="<%= hero.url %>">Explore title <%- include('partials/icon', { n: 'next' }) %></a>
-            <a class="kv-cta kv-cta--glass" href="/discussions"><%- include('partials/icon', { n: 'chat' }) %>Browse discussions</a>
-          <% } else { %>
-            <a class="kv-cta kv-cta--main" href="/discussions"><%- include('partials/icon', { n: 'chat' }) %>Browse discussions</a>
-            <a class="kv-cta kv-cta--glass" href="<%= me ? '/posts/new' : '/register' %>"><%= me ? 'Start a discussion' : 'Join KravN' %></a>
-          <% } %>
+        <h1 class="kv-title" aria-label="KravN">Krav<span>N</span></h1>
+        <p class="kv-tag"><span class="kv-tag-pre">Where movie</span> <span class="kv-rot" id="kv-rot" aria-live="off"><% words.forEach((w, i) => { %><span class="<%= i === 0 ? 'on' : '' %>"<%- i === 0 ? '' : ' aria-hidden="true"' %>><%= w %></span><% }) %></span> <span class="kv-tag-post">come alive.</span></p>
+        <p class="kv-sub">Hidden details. Unhinged theories. Great conversations.</p>
+        <div class="hero-actions">
+          <a class="kv-cta kv-cta--main" href="<%= me ? '/posts/new' : '/register' %>"><%- include('partials/icon', { n: me ? 'plus' : 'user' }) %><span><%= me ? 'Start a discussion' : 'Join KravN' %></span></a>
+          <a class="kv-cta kv-cta--glass" href="/discussions"><%- include('partials/icon', { n: 'chat' }) %><span>Browse</span></a>
         </div>
       </div>
     </header>
 
-
     <% if (Object.keys(genreNames).length) { %>
       <section class="kv-first" aria-label="Browse by genre">
-        <div class="section-head"><h2>Browse by genre</h2></div>
+        <div class="section-head"><h2 class="kv-h"><i></i>Browse by genre</h2></div>
         <div class="kv-genres">
           <% Object.entries(genreNames).forEach(([id, name]) => { %><a class="kv-genre" href="/genre/<%= id %>"><%= name %></a><% }) %>
         </div>
@@ -212,8 +236,8 @@
 
     <section class="rail" data-rail>
       <div class="section-head">
-        <h2>Trending discussions</h2>
-        <a class="more" href="/discussions">All discussions <%- include('partials/icon', { n: 'next' }) %></a>
+        <h2 class="kv-h"><i></i>Trending discussions <span class="kv-live"><i></i>Live</span></h2>
+        <a class="more" href="/discussions">See all <%- include('partials/icon', { n: 'next' }) %></a>
       </div>
       <% if (latest.length) { %>
         <div class="rail-wrap">
@@ -228,7 +252,7 @@
 
     <% if (top.length) { %>
       <section class="rail" data-rail>
-        <div class="section-head"><h2>Most discussed</h2></div>
+        <div class="section-head"><h2 class="kv-h"><i></i>Most discussed movies</h2></div>
         <div class="rail-wrap">
           <button type="button" class="rail-btn prev" data-rail-btn="-1" aria-label="Scroll left"><%- include('partials/icon', { n: 'prev' }) %></button>
           <div class="rail-track">
@@ -280,6 +304,30 @@
     }
     apply();
     try { new MutationObserver(apply).observe(root, { attributes: true }); new MutationObserver(apply).observe(document.body, { attributes: true }); } catch (e) {}
+  })();
+</script>
+
+<script>
+  /* Hero life: rotating word and pausing the motion when the hero is off screen. */
+  (function () {
+    var hero = document.getElementById('kv-hero');
+    if (!hero) return;
+    var calm = false;
+    try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+    var words = Array.prototype.slice.call(document.querySelectorAll('#kv-rot span')), i = 0, timer = null;
+    function tick() { words[i].classList.remove('on'); i = (i + 1) % words.length; words[i].classList.add('on'); }
+    function startWords() { if (!calm && words.length > 1 && !timer) timer = setInterval(tick, 2600); }
+    function stopWords() { clearInterval(timer); timer = null; }
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        var on = en[0].isIntersecting;
+        hero.classList.toggle('is-off', !on);
+        if (on) startWords(); else stopWords();
+      }, { threshold: 0 }).observe(hero);
+    } else { startWords(); }
+
   })();
 </script>
 
