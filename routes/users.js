@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 const pool = require('../config/db');
+const { existingTables } = require('../lib/schema');
 const tmdb = require('../config/tmdb');
 const requireLogin = require('../middleware/authMiddleware');
 const { listPosts } = require('../lib/posts');
@@ -24,12 +25,19 @@ let schemaReady = null;
 function ensureSchema() {
   if (!schemaReady) {
     schemaReady = (async () => {
-      try {
-        await pool.query('ALTER TABLE users ADD COLUMN bio VARCHAR(80) NULL');
-      } catch (err) {
-        if (err.code !== 'ER_DUP_FIELDNAME') throw err; // column already exists = fine
+      const [bioColumns] = await pool.query(
+        `SELECT 1 FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'bio'`
+      );
+      if (!bioColumns.length) {
+        try {
+          await pool.query('ALTER TABLE users ADD COLUMN bio VARCHAR(80) NULL');
+        } catch (err) {
+          if (err.code !== 'ER_DUP_FIELDNAME') throw err; // another instance added it first
+        }
       }
-      await pool.query(
+      const tables = await existingTables(['user_vibes']);
+      if (!tables.has('user_vibes')) await pool.query(
         `CREATE TABLE IF NOT EXISTS user_vibes (
            user_id   INT NOT NULL,
            slot      TINYINT NOT NULL,
