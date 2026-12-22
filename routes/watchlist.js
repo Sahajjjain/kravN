@@ -15,6 +15,7 @@ const express = require('express');
 const router = express.Router();
 
 const pool = require('../config/db');
+const { existingTables } = require('../lib/schema');
 const tmdb = require('../config/tmdb');
 
 const DEFAULT_NAME = 'My Watchlist';
@@ -35,7 +36,8 @@ let readyPromise = null;
 function ready() {
   if (!readyPromise) {
     readyPromise = (async () => {
-      await pool.query(`
+      const tables = await existingTables(['watchlists', 'watchlist_items']);
+      if (!tables.has('watchlists')) await pool.query(`
         CREATE TABLE IF NOT EXISTS watchlists (
           id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
           user_id INT NOT NULL,
@@ -45,7 +47,7 @@ function ready() {
           created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
           UNIQUE KEY uq_watchlists_user_name (user_id, name)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
-      await pool.query(`
+      if (!tables.has('watchlist_items')) await pool.query(`
         CREATE TABLE IF NOT EXISTS watchlist_items (
           id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
           watchlist_id INT UNSIGNED NOT NULL,
